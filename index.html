@@ -206,6 +206,7 @@ body.pm main{max-width:none;padding:0;margin:0}
 body.pm main .sec.pon,body.pm main .sec.pon[hidden]{display:block!important;border:0;border-radius:0;padding:0;break-before:page;background:#fff}
 body.pm main .sec:not(.pon){display:none!important}
 body.pm main .sec.pon.first{break-before:auto}
+#printRoot .cblock{border:0;padding:0;background:none}
 #printRoot .noprint,#printRoot header.app,#printRoot nav.tabs{display:none!important}
 #printRoot .printonly{display:block}
 #printRoot .scroll{overflow:visible;border:0;max-height:none}
@@ -298,8 +299,8 @@ main{padding-block:10px 40px}
 .gview summary::-webkit-details-marker{display:none}
 .gview summary::before{content:'▸';color:var(--gold)}
 .gview details[open]>summary::before{content:'▾'}
-.cblock{position:relative;margin:10px 0}.cbctl{position:absolute;right:0;top:-12px;z-index:2;display:flex;gap:2px;opacity:.35}.cblock:hover .cbctl{opacity:1}.cbctl button{width:26px;height:26px;border:1px solid var(--line);background:var(--card);border-radius:6px;font-size:12px;padding:0}
-.cbadd{display:flex;gap:6px;justify-content:center;margin:4px 0;opacity:.55}.cbadd:hover{opacity:1}.cbadd .btn{min-height:30px;font-size:13px;padding:3px 10px}
+.cblock{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card)}.cbctl{display:flex;gap:6px;align-items:center;justify-content:flex-end;margin-bottom:6px;flex-wrap:wrap}.cbctl .stat{margin-right:auto}.cbctl .btn{min-height:32px;font-size:13px;padding:3px 10px}
+.cbadd{display:flex;gap:6px;justify-content:center;margin:6px 0}.cbadd .btn{min-height:30px;font-size:13px;padding:3px 10px}
 .custom-body{min-height:90px!important}
 .secg{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
 .gh{margin:14px 0 4px;font-size:15px;border-left:3px solid var(--gold);padding-left:6px}
@@ -505,12 +506,14 @@ function binRestore(bid){const x=(S.bin||[]).find(y=>y.bid===bid);if(!x)return;
  else if(x.k==='flow'){if(S.flow.n.length){S.t.ha.forEach(r=>{if(r.steps&&r.steps.length&&!r.stepText)r.stepText=haLabel(r)});binAdd({k:'flow',flow:JSON.parse(JSON.stringify(S.flow))})}S.flow=x.flow;fsel=null}
  else if(x.k==='sec'){S.secs.splice(Math.min(x.i,S.secs.length),0,x.sec);if(x.body)S.custom[x.sec.id]=x.body}
  binDrop(bid);save();renderAll();toast('已還原')}
+function confirmBox(title,msg,okText,fn){$('modal').innerHTML=`<div class="box" role="alertdialog" aria-modal="true" aria-labelledby="cfT" style="max-width:440px"><h3 id="cfT">${esc(title)}</h3><p style="margin:8px 0 4px;font-size:15px">${msg}</p><div class="row"><button type="button" class="btn" id="cfNo">取消</button><button type="button" class="btn arm" id="cfYes">${esc(okText)}</button></div></div>`;$('modal').hidden=false;$('cfNo').focus();$('cfNo').onclick=()=>$('modal').hidden=true;$('cfYes').onclick=()=>{$('modal').hidden=true;fn()}}
 function openBin(){const tr=getTrash(),bin=(S.bin||[]).filter(x=>Date.now()-x.at<30*DAY);const when=at=>{const d=new Date(at);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
  $('modal').innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-labelledby="bnT" style="max-width:680px"><h3 id="bnT">最近刪除</h3><p class="lead" style="margin:0 0 8px">刪除的計畫書、表格列、流程圖步驟會保留 <b>30 天</b>，期間可以隨時還原。</p>
  <h4 class="bnh">計畫書</h4>${tr.length?`<ul class="pmlist">${tr.map(x=>`<li><span style="flex:1"><b>${esc(x.name||'未命名產品')}</b><br><span class="stat">刪除於 ${when(x.at)}</span></span><span class="pmb"><button type="button" class="btn pri" data-bn="prs" data-id="${esc(x.id)}">還原</button><button type="button" class="btn" data-bn="pdel" data-id="${esc(x.id)}">永久刪除</button></span></li>`).join('')}</ul>`:'<p class="stat">沒有刪除的計畫書</p>'}
  <h4 class="bnh">這本計畫書裡刪除的資料</h4>${bin.length?`<ul class="pmlist">${bin.map(x=>`<li><span style="flex:1">${binDesc(x)}<br><span class="stat">刪除於 ${when(x.at)}</span></span><span class="pmb"><button type="button" class="btn pri" data-bn="rs" data-id="${esc(x.bid)}">還原</button><button type="button" class="btn" data-bn="del" data-id="${esc(x.bid)}">永久刪除</button></span></li>`).join('')}</ul>`:'<p class="stat">沒有刪除的資料</p>'}
- <div class="row"><button type="button" class="btn pri" id="bnDone">完成</button></div></div>`;
+ <div class="row" style="justify-content:space-between">${tr.length||bin.length?'<button type="button" class="btn" id="bnAll">全部永久刪除</button>':'<span></span>'}<button type="button" class="btn pri" id="bnDone">完成</button></div></div>`;
  $('modal').hidden=false;$('bnDone').onclick=()=>$('modal').hidden=true;
+ if($('bnAll'))$('bnAll').onclick=()=>confirmBox('全部永久刪除？',`「最近刪除」裡的 <b>${tr.length+bin.length}</b> 項會全部永久刪除，<b>之後就救不回來了</b>。`,'全部永久刪除',()=>{setTrash([]);S.bin=[];save();updBinCount();toast('最近刪除已清空')});
  $('modal').querySelector('.box').addEventListener('click',e=>{const b=e.target.closest('[data-bn]');if(!b)return;const id=b.dataset.id,k=b.dataset.bn;
   if(k==='prs'){$('modal').hidden=true;restorePlan(id);return}
   if(k==='rs'){binRestore(id);openBin();return}
@@ -648,7 +651,7 @@ function flowPanel(){const F=S.flow;const n=F.n.find(x=>x.id===fsel),ed=F.e.find
  return `<p class="hint" style="margin:0"><b>改文字</b>：在框上連點兩下（或選取後再點一下），直接輸入，按 Enter 完成。<br>點一下框、文字或箭頭，這裡也能編輯。<br>連線：滑鼠移到框上，從藍色小圓點拖到另一個框。<br>快捷鍵：Delete 刪除、Ctrl+C／Ctrl+V 複製貼上、Ctrl+Z 復原、Ctrl+Y 重做。<br>Ctrl+滾輪 縮放流程圖。</p>`;
 }
 function flowSec(){return `<h2>加工流程圖　<span data-b="prod"></span></h2>
- <div class="ftools noprint"><button type="button" class="btn pri" data-act="fAdd" data-k="step">＋ 新增步驟</button><button type="button" class="btn" data-act="fAdd" data-k="text">＋ 新增文字</button><button type="button" class="btn" data-act="fAdd" data-k="group">＋ 新增虛線框</button><button type="button" class="btn" data-act="fDash" title="選取箭頭時切換該箭頭；沒選取時設定之後新拉的箭頭">${S.f.flowDash?'新箭頭：虛線 ┅':'新箭頭：實線 ━'}</button><span class="zoom"><button type="button" class="btn" data-act="fFont" data-d="-1" title="沒選取時調整全部；選取時只調整那一個">A－</button><button type="button" class="btn" data-act="fFont" data-d="1" title="沒選取時調整全部；選取時只調整那一個">A＋</button></span><span class="zoom"><button type="button" class="btn" data-act="fZoom" data-z="-1" aria-label="縮小">－</button><span class="stat" id="zlab">${Math.round(fz*100)}%</span><button type="button" class="btn" data-act="fZoom" data-z="1" aria-label="放大">＋</button><button type="button" class="btn" data-act="fZoom" data-z="0">看全部</button></span><button type="button" class="btn" data-act="fReset">清空流程圖</button>${impBtn('flow')}</div>
+ <div class="ftools noprint"><button type="button" class="btn pri" data-act="fAdd" data-k="step">＋ 新增步驟</button><button type="button" class="btn" data-act="fAdd" data-k="text">＋ 新增文字</button><button type="button" class="btn" data-act="fAdd" data-k="group">＋ 新增虛線框</button><button type="button" class="btn" data-act="fDash" title="選取箭頭時切換該箭頭；沒選取時設定之後新拉的箭頭">${S.f.flowDash?'新箭頭：虛線 ┅':'新箭頭：實線 ━'}</button><span class="zoom"><button type="button" class="btn" data-act="fFont" data-d="-1" title="沒選取時調整全部；選取時只調整那一個">A－</button><button type="button" class="btn" data-act="fFont" data-d="1" title="沒選取時調整全部；選取時只調整那一個">A＋</button></span><span class="zoom"><button type="button" class="btn" data-act="fZoom" data-z="-1" aria-label="縮小">－</button><span class="stat" id="zlab">${Math.round(fz*100)}%</span><button type="button" class="btn" data-act="fZoom" data-z="1" aria-label="放大">＋</button><button type="button" class="btn" data-act="fZoom" data-z="0">看全部</button></span><button type="button" class="btn" data-act="fArrange" title="1-1、1-2…排成第一行，2-1…第二行，單一編號（4、5、6…）排在中間往下">依編號自動排列</button><button type="button" class="btn" data-act="fReset">清空流程圖</button>${impBtn('flow')}</div>
  <div class="fgrid"><div class="fwrap" id="fwrap">${flowSVG(S.flow,fsel)}</div><aside class="fpanel noprint" id="fpanel">${flowPanel()}</aside></div>`}
 function redrawFlow(keepPanel){const w=$('fwrap');if(!w)return;w.innerHTML=flowSVG(S.flow,fsel);if(!keepPanel&&$('fpanel'))$('fpanel').innerHTML=flowPanel();const z=$('zlab');if(z)z.textContent=Math.round(fz*100)+'%'}
 function setZoom(z,cx,cy){const w=$('fwrap');if(!w)return;const old=fz;fz=Math.max(.3,Math.min(2.5,z));if(old===fz)return;
@@ -706,6 +709,25 @@ document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||t.dataset.
  obj[k]=t.type==='checkbox'?t.checked:t.type==='number'?Math.max(60,Math.min(400,+t.value||110)):t.value;
  if(k==='no')sortHA();save();redrawFlow(true);if(k==='no'||k==='name')markHA()});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.fp==='type'){redrawFlow(true)}});
+function autoArrange(F,connect){const steps=F.n.filter(n=>n.kind==='step'&&n.no);if(!steps.length)return 0;
+ const parse=no=>{const p=String(no).split('-').map(x=>parseInt(x,10));return {maj:p[0],min:p.length>1?p[1]:null}};
+ const groups=F.n.filter(n=>n.kind==='group').map(g=>({g,inside:steps.filter(s=>{const b=nodeBox(s);const cx=b.x+b.w/2,cy=b.y+b.h/2;return cx>=g.x&&cx<=g.x+g.w&&cy>=g.y&&cy<=g.y+g.h})}));
+ const texts=F.n.filter(n=>n.kind==='text').map(t=>{let best=null,bd=1e9;steps.forEach(s=>{const b=nodeBox(s);const d=Math.hypot(b.x+b.w/2-t.x,b.y+b.h/2-t.y);if(d<bd){bd=d;best=s}});const b=best&&nodeBox(best);return {t,s:best,dx:best?t.x-b.x:0,dy:best?t.y-b.y:0,far:bd>320}});
+ const maxW=Math.max(110,...steps.map(s=>nodeBox(s).w));const colW=sn(maxW+40),rowH=80,X0=20,Y0=40;
+ const majors=[...new Set(steps.map(s=>parse(s.no).maj))].filter(x=>!isNaN(x)).sort((a,b)=>a-b);
+ const maxMin=Math.max(1,...steps.map(s=>parse(s.no).min||0));const cx=X0+(maxMin-1)*colW/2;
+ let y=Y0;const rowsOf={};
+ majors.forEach(M=>{const g=steps.filter(s=>parse(s.no).maj===M).sort((a,b)=>(parse(a.no).min||0)-(parse(b.no).min||0));const single=g.find(s=>parse(s.no).min===null);const mins=g.filter(s=>s!==single);
+  if(single){single.x=sn(cx+maxW/2-nodeBox(single).w/2);single.y=y;mins.forEach((s,i)=>{s.x=sn(cx+maxW/2+colW*(i+1)-nodeBox(s).w/2);s.y=y})}
+  else mins.forEach(s=>{const m=parse(s.no).min;s.x=sn(X0+(m-1)*colW+maxW/2-nodeBox(s).w/2);s.y=y});
+  rowsOf[M]={single,mins};y+=rowH});
+ texts.forEach(o=>{if(!o.s||o.far)return;o.t.x=Math.max(0,o.s.x+o.dx);o.t.y=Math.max(0,o.s.y+o.dy)});
+ groups.forEach(o=>{if(!o.inside.length)return;const bs=o.inside.map(nodeBox);o.g.x=Math.min(...bs.map(b=>b.x))-14;o.g.y=Math.min(...bs.map(b=>b.y))-22;o.g.w=Math.max(...bs.map(b=>b.x+b.w))-o.g.x+14;o.g.h=Math.max(...bs.map(b=>b.y+b.h))-o.g.y+14});
+ if(connect){F.e=[];const add=(a,b)=>{if(a&&b&&a!==b&&!F.e.some(e=>e.from===a.id&&e.to===b.id))F.e.push({id:'e'+(F.seq++),from:a.id,to:b.id})};
+  const lastIn={};let prevSingle=null;
+  majors.forEach(M=>{const r=rowsOf[M];r.mins.forEach(s=>{const m=parse(s.no).min;if(!r.single){add(lastIn[m],s);lastIn[m]=s}});
+   if(r.single){if(prevSingle)add(prevSingle,r.single);else Object.values(lastIn).forEach(s=>add(s,r.single));prevSingle=r.single;r.mins.forEach(s=>add(s,r.single))}})}
+ return steps.length}
 function nearNode(pt,from){let best=null,bd=40;S.flow.n.forEach(n=>{if(n.kind==='group'||n.id===from)return;const b=nodeBox(n);const dx=Math.max(b.x-pt.x,0,pt.x-(b.x+b.w)),dy=Math.max(b.y-pt.y,0,pt.y-(b.y+b.h));const d=Math.hypot(dx,dy);if(d<bd){bd=d;best=n}});return best}
 function startInline(n){const w=$('fwrap');if(!w||w.querySelector('.fedit'))return;const g=w.querySelector(`.fn[data-id="${CSS.escape(n.id)}"]`);if(!g)return;
  const r=(n.kind==='group'?g.querySelector('text')||g.querySelector('rect'):g.querySelector('rect')).getBoundingClientRect(),wr=w.getBoundingClientRect();
@@ -989,7 +1011,7 @@ async function handleImport(file){const sec=impSec;if(!file||!sec)return;
   confirmImport(sec,file.name,res)}catch(err){console.error(err);toast('匯入時發生錯誤：'+(err&&err.message||err))}}
 function confirmImport(sec,fname,res){
  let body='';
- if(sec==='flow'){const F=res.flow;body=`<p>找到 <b>${F.n.filter(n=>n.kind==='step').length}</b> 個步驟框、<b>${F.n.filter(n=>n.kind==='text').length}</b> 段文字、<b>${F.e.length}</b> 條箭頭。</p><p class="warn">位置和箭頭是程式自動判讀的，匯入後請對照原檔檢查，少的箭頭可以自己拉。危害分析會依編號自動重新連結。</p>`}
+ if(sec==='flow'){const F=res.flow;body=`<p>找到 <b>${F.n.filter(n=>n.kind==='step').length}</b> 個步驟框、<b>${F.n.filter(n=>n.kind==='text').length}</b> 段文字、<b>${F.e.length}</b> 條箭頭。</p><label class="opts" style="display:flex;gap:6px;margin:6px 0"><input type="checkbox" id="impArr" checked> 依編號自動排列（1-1、1-2…第一行，2-1…第二行，單一編號排中間往下）</label><label class="opts" style="display:flex;gap:6px;margin:6px 0"><input type="checkbox" id="impCon" ${F.e.length?'':'checked'}> 依編號自動連線${F.e.length?'（會取代讀到的箭頭）':'（檔案裡沒有讀到箭頭）'}</label><p class="warn">位置和箭頭是程式判讀的，匯入後請對照原檔檢查，可以再拖曳調整。危害分析會依編號自動重新連結。</p>`}
  else{const cols=COLS[sec].filter(c=>!c.chk).slice(0,3);body=`<p>找到 <b>${res.rows.length}</b> 列資料。前幾列：</p><div class="scroll" style="max-height:200px"><table class="grid"><thead><tr>${cols.map(c=>`<th>${esc(c.l)}</th>`).join('')}</tr></thead><tbody>${res.rows.slice(0,4).map(r=>`<tr>${cols.map(c=>`<td class="pl" style="white-space:pre-line">${esc((r[c.k]||'').slice(0,60))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
   ${sec==='ha'?'<label class="opts" style="margin-top:10px;display:flex;gap:6px"><input type="checkbox" id="impAddSteps" checked> 流程圖沒有的編號，自動新增到流程圖</label>':''}
   ${sec==='team'?'<p class="warn">小組名單含有同事的姓名與經歷，只會存在這台電腦的瀏覽器裡。分享備份檔或畫面時請注意。</p>':''}`}
@@ -997,7 +1019,7 @@ function confirmImport(sec,fname,res){
  <div class="row"><button type="button" class="btn" id="imCancel">取消</button>${sec!=='flow'?'<button type="button" class="btn" id="imAppend">加在現有資料後面</button>':''}<button type="button" class="btn pri" id="imReplace">取代現有資料</button></div><p class="hint">匯入後如果不滿意，按 Ctrl+Z 可以復原。</p></div>`;
  $('modal').hidden=false;$('imCancel').onclick=()=>$('modal').hidden=true;
  const apply=append=>{commit();
-  if(sec==='flow'){const old=Object.fromEntries(S.flow.n.map(n=>[n.id,n.no]));const F=res.flow;S.t.ha.forEach(r=>{if(!r.steps||!r.steps.length)return;const ids=r.steps.map(id=>F.n.find(n=>n.kind==='step'&&n.no===old[id])).filter(Boolean).map(n=>n.id);if(ids.length===r.steps.length)r.steps=ids;else{r.stepText=r.stepText||haLabel(r);r.steps=[]}});S.flow=F;fsel=null;linkLegacy(S.t.ha,S.flow);sortHA()}
+  if(sec==='flow'){const old=Object.fromEntries(S.flow.n.map(n=>[n.id,n.no]));const F=res.flow;S.t.ha.forEach(r=>{if(!r.steps||!r.steps.length)return;const ids=r.steps.map(id=>F.n.find(n=>n.kind==='step'&&n.no===old[id])).filter(Boolean).map(n=>n.id);if(ids.length===r.steps.length)r.steps=ids;else{r.stepText=r.stepText||haLabel(r);r.steps=[]}});const ar=$('impArr')&&$('impArr').checked,cn=$('impCon')&&$('impCon').checked;if(ar||cn)autoArrange(F,cn);S.flow=F;fsel=null;linkLegacy(S.t.ha,S.flow);sortHA()}
   else{const rows=res.rows.map(r=>({...r}));
    if(sec==='ha'){const addSteps=$('impAddSteps')&&$('impAddSteps').checked;rows.forEach(r=>{r.stepText=r.step});
     if(addSteps){const have=new Set(S.flow.n.filter(n=>n.kind==='step').map(n=>n.no));const need=[];rows.forEach(r=>{const m=/^([\d\-\/]+)\.?\s*(.*)$/.exec(r.step||'');if(!m)return;const nos=m[1].split('/');const nm=(m[2]||'').replace(/[（(][^）)]*[）)]\s*$/,'').trim();nos.forEach(no=>{if(no&&!have.has(no)){have.add(no);need.push([no,nos.length>1?nm.split(/[\/／-]/).pop()||nm:nm])}})});
@@ -1010,7 +1032,7 @@ function confirmImport(sec,fname,res){
 }
 
 // ===== 使用說明（圖文卡片；每次更新功能時同步更新 GUIDE_VER、卡片與更新紀錄）=====
-const GUIDE_VER='v16 · 2026-12-02';
+const GUIDE_VER='v17 · 2026-12-02';
 const N=n=>`<span class="gx-n">${n}</span>`;
 const GB=(t,c='',n)=>`<span class="gx-bn">${n?N(n):''}<span class="gx-b ${c}">${t}</span></span>`;
 const GI=(t,hl,n)=>`${n?N(n):''}<span class="gx-in ${hl?'hl':''}">${t}</span>`;
@@ -1037,7 +1059,7 @@ function guideHTML(){return `<div class="gview"><details open><summary>📖 HACC
  ${STEP(4,'編輯表格',`<div class="gx-c"><table class="gx-tb"><tr><th>項目</th><th>內容</th><th></th></tr><tr><td>主要原料</td><td><span class="gx-in hl" style="display:block">原料A、原料B</span></td><td>${N(1)}</td></tr><tr><td>保存方式</td><td>冷凍</td><td><span class="gx-row">${N(2)}<span class="gx-b hl">↑↓＋✕</span></span></td></tr></table><div class="gx-row">${GB('＋ 新增一列','hl',3)}${GB('📥 從 Word／Excel 匯入','',4)}</div></div>`,
   `<p>直接點儲存格${N(1)}就能打字，會自動儲存。</p><p>每列右邊${N(2)}：上移、下移、在下方插入、刪除（✕ 要按兩次）。</p><p>「＋ 新增一列」${N(3)}加在最後；「從 Word／Excel 匯入」${N(4)}把既有文件的表格讀進來。</p><p><b>⚙ 欄位設定</b>：每個表格都能新增、刪除、改名、調整順序與寬度；可設定「上層標題」（例如把「半年」放進「年度檢驗排程」底下）、「勾選 ✓」類型，以及<b>相同內容合併</b>（上下內容一樣時合併成一格）。</p>`)}
  ${STEP(5,'加工流程圖',`<div class="gx-c"><div class="gx-row">${GB('＋ 新增步驟','dk hl',1)}${GB('＋ 新增虛線框')}<span class="gx-s">－ 100% ＋</span></div><div class="gx-col"><span class="gx-box hl">1-1 原料驗收<i class="pt"></i></span>${N(2)}<span class="gx-ar"></span><span class="gx-box">2-1 原料儲存</span><span class="gx-ar"></span><span class="gx-box ccp">5 加熱　CCP</span></div></div>`,
-  `<p>按「＋ 新增步驟」${N(1)}出現一個框，<b>拖到想要的位置</b>，會自動對齊格線；危害分析會自動新增 B／C／P 三列，並依編號排序。</p><p><b>拉箭頭</b>${N(2)}：滑鼠移到框上，從藍色小圓點拖到另一個框。上下對齊時會畫直線。</p><p><b>改文字</b>：在框上連點兩下就能直接打字（例如「3 冷卻」會自動拆成編號 3、名稱冷卻），按 Enter 完成。選取框或文字後按「A－／A＋」調整字體大小（沒有選取時，會一起調整全部的框和文字）。「新箭頭：實線／虛線」可切換箭頭樣式。拉箭頭時只要拖到框的附近就會自動接上。</p><p>點一下框，右邊也可改編號、名稱、框內說明，或設成 CCP（紅框）、OPRP（橘框）。Ctrl＋滾輪縮放；選取後 Ctrl＋C／V 複製貼上，Delete 刪除。</p>`)}
+  `<p>按「＋ 新增步驟」${N(1)}出現一個框，<b>拖到想要的位置</b>，會自動對齊格線；危害分析會自動新增 B／C／P 三列，並依編號排序。</p><p><b>拉箭頭</b>${N(2)}：滑鼠移到框上，從藍色小圓點拖到另一個框。上下對齊時會畫直線。</p><p><b>改文字</b>：在框上連點兩下就能直接打字（例如「3 冷卻」會自動拆成編號 3、名稱冷卻），按 Enter 完成。選取框或文字後按「A－／A＋」調整字體大小（沒有選取時，會一起調整全部的框和文字）。「新箭頭：實線／虛線」可切換箭頭樣式。拉箭頭時只要拖到框的附近就會自動接上。按「<b>依編號自動排列</b>」：1-1、1-2…排成第一行，2-1…第二行，單一編號（4、5、6…）排在中間往下。</p><p>點一下框，右邊也可改編號、名稱、框內說明，或設成 CCP（紅框）、OPRP（橘框）。Ctrl＋滾輪縮放；選取後 Ctrl＋C／V 複製貼上，Delete 刪除。</p>`)}
  ${STEP(6,'危害分析與流程圖連動',`<div class="gx-c"><div class="gx-row">${GB('依流程圖編號排序','hl',2)}</div><table class="gx-tb"><tr><th>加工步驟</th><th>危害</th><th>顯著</th></tr><tr><td>${N(1)}<span class="gx-b hl" style="border-style:dashed">1-1.原料驗收</span></td><td>B：病原菌</td><td>N</td></tr><tr><td><span class="gx-s">1-1.原料驗收</span></td><td>C：無</td><td></td></tr><tr><td><span class="gx-b" style="border-style:dashed">5.加熱</span></td><td>B：病原菌</td><td style="color:#b42318;font-weight:700">Y</td></tr></table></div>`,
   `<p>「加工步驟」${N(1)}直接連到流程圖：流程圖改編號或名稱，危害分析<b>自動跟著改</b>。點一下可重新選擇步驟（可複選），也可加補充說明。</p><p>「依流程圖編號排序」${N(2)}依 1-1～1-99、2-1～2-99… 排好。流程圖刪掉的步驟會以紅字提醒。</p>`)}
  ${STEP(7,'從 Word／Excel 匯入',`<div class="gx-c"><div class="gx-dash">📥 從 Word／Excel 匯入</div><table class="gx-tb"><tr><th>加工步驟</th><th>危害</th></tr><tr><td>1-1.原料驗收</td><td>B：病原菌</td></tr><tr><td>5.加熱</td><td>B：病原菌</td></tr></table>${N(1)}<div class="gx-row"><span class="gx-s">☑ 流程圖沒有的編號，自動新增</span></div><div class="gx-row">${GB('加在後面')}${GB('取代現有資料','dk hl',2)}</div></div>`,
@@ -1045,7 +1067,7 @@ function guideHTML(){return `<div class="gview"><details open><summary>📖 HACC
  ${STEP(8,'匯出 PDF／Word',`<div class="gx-c"><div class="gx-t">匯出／列印</div><div class="gx-row">${N(1)}<span class="gx-tag hl">☑ 封面</span><span class="gx-tag">☑ 目錄</span><span class="gx-tag">☐ 小組名單</span><span class="gx-tag">☑ 危害分析</span></div><div class="gx-row">${GB('匯出 Word','',2)}${GB('匯出 PDF／列印','dk hl',3)}</div></div>`,
   `<p>按「匯出／列印」，勾選要的頁面${N(1)}：整本或只選幾頁都可以。</p><p><b>Word</b>${N(2)}：下載 .doc，用 Microsoft Word 開啟；開啟後按 Ctrl＋A、F9 更新目錄頁碼。</p><p><b>PDF</b>${N(3)}：在列印視窗選「另存為 PDF」。每一頁都有表頭，頁次逐頁計算；列印視窗的「邊界」請保持「預設」。</p>`)}
  ${STEP(9,'最近刪除（刪錯可還原）',`<div class="gx-c"><div class="gx-t">計畫書</div><div class="gx-row"><span class="gx-in">範例產品B　12/2 10:30</span>${GB('還原','dk hl',1)}${GB('永久刪除','rd',2)}</div><div class="gx-t">這本計畫書裡刪除的資料</div><div class="gx-row"><span class="gx-in">危害分析表：5.加熱</span>${GB('還原','dk')}</div></div>`,
-  `<p>刪除的計畫書、表格列、流程圖步驟、箭頭、章節會保留 <b>30 天</b>，到「最近刪除」按「還原」${N(1)}放回原位。</p><p>「永久刪除」${N(2)}按兩次才會真的刪掉，之後就救不回來了。剛刪除時按畫面下方的「復原」或 Ctrl＋Z 也能馬上救回。</p>`)}
+  `<p>刪除的計畫書、表格列、流程圖步驟、箭頭、章節會保留 <b>30 天</b>，到「最近刪除」按「還原」${N(1)}放回原位。</p><p>「永久刪除」${N(2)}按兩次才會真的刪掉，之後就救不回來了；最下方「全部永久刪除」會一次清空（會先跳出確認，可以取消）。剛刪除時按畫面下方的「復原」或 Ctrl＋Z 也能馬上救回。</p>`)}
  ${STEP(10,'備份與還原',`<div class="gx-c"><div class="gx-row">${GB('下載備份','hl',1)}${GB('從備份還原','',2)}</div><div class="gx-s">HACCP計劃書備份-範例產品-20261202.json</div></div>`,
   `<p>「下載備份」${N(1)}把目前這本存成備份檔，請<b>存到雲端硬碟或寄到自己信箱</b>（不要只存在同一台電腦）。</p><p>「從備份還原」${N(2)}會把備份匯入成<b>新的一本</b>，不會蓋掉目前的內容。換電腦或換網址時，也是用這個方法把資料搬過去。</p>`)}
  ${STEP(11,'目錄與章節',`<div class="gx-c"><div class="gx-row"><span class="gx-s">☑</span>${GI('HACCP小組名單',1,1)}<span class="gx-b">↑↓</span></div><div class="gx-row"><span class="gx-s">☐</span>${GI('產品資訊表')}<span class="gx-b">↑↓</span></div><div class="gx-row">${GB('＋ 新增章節','hl',2)}</div><div class="gx-row">${GB('＋ 表格','',3)}</div></div>`,
@@ -1056,7 +1078,7 @@ function guideHTML(){return `<div class="gview"><details open><summary>📖 HACC
  <h4 class="gh">快捷鍵</h4>
  <table class="gkeys"><tr><td>Ctrl＋Z</td><td>復原上一步（表格、流程圖都可用）</td></tr><tr><td>Ctrl＋Y</td><td>重做</td></tr><tr><td>Ctrl＋C／Ctrl＋V</td><td>流程圖選取步驟後複製、貼上（連同危害分析內容）</td></tr><tr><td>Delete</td><td>刪除流程圖中選取的項目</td></tr><tr><td>Ctrl＋滾輪</td><td>縮放流程圖</td></tr><tr><td>Esc</td><td>關閉視窗</td></tr></table>
  <details style="margin-top:14px"><summary>更新紀錄</summary><ul style="font-size:14px">
-  <li><b>v16</b>：合併儲存格改為真正合併成一格並置中；沒選取時 A－／A＋ 會調整流程圖全部文字；自訂章節的文字與表格可交錯排列；欄位設定改為右側面板並標亮正在改的欄位；判定樹每一題之間都有連線與箭頭。</li><li><b>v15</b>：每一頁下方新增該頁的圖文使用說明（可展開／收合，會記住狀態）；使用說明新增「目錄與章節」「CCP 判定樹」。</li><li><b>v14</b>：流程圖連點兩下直接改文字；拉箭頭拖到附近自動接上；虛線箭頭切換；A－／A＋ 調整字體；新虛線框預設不顯示標題。</li><li><b>v13</b>：每個表格可用「⚙ 欄位設定」新增／刪除／改名欄位、設定上層標題與勾選欄、相同內容合併；判定樹自動編號、加上箭頭；本計畫判定結果可編輯、可加欄位；危害分析可選「B：」代碼或「B 生物性危害：」文字寫法；自訂章節可插入表格；表頭文字置中；畫面上的頁次自動帶入。</li><li><b>v12</b>：改為 Casevoras 工作台版面（左側選單、Logo）；使用說明改為圖文卡片；「匯出備份／匯入備份」改名為「下載備份／從備份還原」。</li>
+  <li><b>v17</b>：流程圖「依編號自動排列」（匯入時也可自動排列、自動連線）；「清空這本」「清空流程圖」改為有「取消」的確認視窗；最近刪除可全部永久刪除；自訂章節每一段的上移、下移、刪除按鈕加大。</li><li><b>v16</b>：合併儲存格改為真正合併成一格並置中；沒選取時 A－／A＋ 會調整流程圖全部文字；自訂章節的文字與表格可交錯排列；欄位設定改為右側面板並標亮正在改的欄位；判定樹每一題之間都有連線與箭頭。</li><li><b>v15</b>：每一頁下方新增該頁的圖文使用說明（可展開／收合，會記住狀態）；使用說明新增「目錄與章節」「CCP 判定樹」。</li><li><b>v14</b>：流程圖連點兩下直接改文字；拉箭頭拖到附近自動接上；虛線箭頭切換；A－／A＋ 調整字體；新虛線框預設不顯示標題。</li><li><b>v13</b>：每個表格可用「⚙ 欄位設定」新增／刪除／改名欄位、設定上層標題與勾選欄、相同內容合併；判定樹自動編號、加上箭頭；本計畫判定結果可編輯、可加欄位；危害分析可選「B：」代碼或「B 生物性危害：」文字寫法；自訂章節可插入表格；表頭文字置中；畫面上的頁次自動帶入。</li><li><b>v12</b>：改為 Casevoras 工作台版面（左側選單、Logo）；使用說明改為圖文卡片；「匯出備份／匯入備份」改名為「下載備份／從備份還原」。</li>
   <li><b>v11</b>：新增「從範例開始」（虛構的範例產品）。</li>
   <li><b>v10</b>：移除內建範例資料，網頁版只剩空白範本。</li>
   <li><b>v9</b>：每一頁都有表頭、頁次逐頁計算；不再印出瀏覽器的日期與網址；頁首頁尾 6 格自訂。</li>
@@ -1107,7 +1129,7 @@ const R={
  ha:()=>`<h2>危害分析表　<span data-b="prod"></span></h2><p class="lead">危害程度＝嚴重性＋可能性；B 生物性危害、C 化學性危害、P 物理性危害。</p><div class="tadd noprint" style="margin:0 0 10px"><button type="button" class="btn" data-act="haSort">依流程圖編號排序</button><label class="stat" style="align-self:center">危害寫法 <select class="sel" data-hz><option value="code" ${S.f.hzStyle!=='text'?'selected':''}>代碼（B：）</option><option value="text" ${S.f.hzStyle==='text'?'selected':''}>文字（B 生物性危害：）</option></select></label>${impBtn('ha')}<span class="stat" style="align-self:center">加工步驟欄連動流程圖：點步驟名稱可重新選擇</span></div>${tbl('ha')}<p class="hint noprint">同一個加工步驟寫一樣的名稱，列印時會自動合併成同一格。顯著性危害填 Y 會以紅字標示。</p>`,
  prp:()=>`<h2>作業前提方案管制表</h2><div class="tadd noprint" style="margin:0 0 10px">${impBtn('prp')}</div>${tbl('prp')}<div class="note-row">備註：${ce('prpNote',S.f.prpNote,'data-f="prpNote"')}</div>`,
  ccp:()=>`<h2>重要管制點計畫表</h2><div class="tadd noprint" style="margin:0 0 10px">${impBtn('ccp')}</div>${tbl('ccp')}<div class="note-row">備註：${ce('ccpNote',S.f.ccpNote,'data-f="ccpNote"')}</div>`,
- custom:s=>{const blocks=cblocks(s.id);const ctl=j=>`<span class="cbctl noprint"><button type="button" data-act="cbUp" data-id="${esc(s.id)}" data-j="${j}" aria-label="上移">↑</button><button type="button" data-act="cbDn" data-id="${esc(s.id)}" data-j="${j}" aria-label="下移">↓</button><button type="button" data-act="cbDel" data-id="${esc(s.id)}" data-j="${j}" aria-label="刪除這一段">✕</button></span>`;
+ custom:s=>{const blocks=cblocks(s.id);const ctl=j=>`<div class="cbctl noprint"><span class="stat">第 ${j+1} 段・${blocks[j].t==='table'?'表格':'文字'}</span><button type="button" class="btn" data-act="cbUp" data-id="${esc(s.id)}" data-j="${j}">↑ 上移</button><button type="button" class="btn" data-act="cbDn" data-id="${esc(s.id)}" data-j="${j}">↓ 下移</button><button type="button" class="btn" data-act="cbDel" data-id="${esc(s.id)}" data-j="${j}">刪除這段</button></div>`;
   const addBar=j=>`<div class="cbadd noprint"><button type="button" class="btn" data-act="cbAdd" data-k="text" data-id="${esc(s.id)}" data-j="${j}">＋ 文字段落</button><button type="button" class="btn" data-act="cbAdd" data-k="table" data-id="${esc(s.id)}" data-j="${j}">＋ 表格</button></div>`;
   return `<h2>${esc(s.title)}</h2>${blocks.map((b,j)=>`<div class="cblock">${ctl(j)}${b.t==='table'?tbl(b.tid):`<div class="custom-body">${ce('v',b.v||'',`data-cb="${esc(s.id)}|${j}"`)}</div>`}</div>${addBar(j+1)}`).join('')||addBar(0)}<p class="hint noprint">自訂章節：文字和表格可以交錯排列。每一段右上角可上移、下移、刪除；段落之間的按鈕可以插入新的文字或表格。</p>`},
 };
@@ -1173,6 +1195,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(act==='secAdd'){const id='c_'+uid();S.secs.push({id,title:'新章節',on:true,custom:true});S.custom[id]={body:''};save();renderAll();location.hash='toc';return}
  if(act==='export')return openExport();
  if(act==='fAdd')return flowAdd(b.dataset.k);
+ if(act==='fArrange'){const n=autoArrange(S.flow,false);if(!n){toast('流程圖沒有帶編號的步驟');return}save();redrawFlow();toast(`已依編號排好 ${n} 個步驟（Ctrl+Z 可復原）`);return}
  if(act==='fFont'){const n=S.flow.n.find(x=>x.id===fsel);if(!n||n.kind==='group'){const d=+b.dataset.d;let c=0;S.flow.n.forEach(x=>{if(x.kind==='group')return;const cur=x.kind==='text'?tfs(x):sfs(x);x.fs=Math.max(9,Math.min(28,cur+d));c++});if(!c){toast('流程圖還沒有框或文字');return}save();redrawFlow();toast(`已調整全部 ${c} 個框和文字的字體（只要改一個的話，先點選那一個）`);return}const cur=n.kind==='text'?tfs(n):sfs(n);n.fs=Math.max(9,Math.min(28,cur+(+b.dataset.d)));save();redrawFlow();toast('字體大小：'+n.fs);return}
  if(act==='fDash'){const ed=S.flow.e.find(x=>x.id===fsel);if(ed){ed.dash=!ed.dash;save();redrawFlow();toast(ed.dash?'這條箭頭改成虛線':'這條箭頭改成實線');return}S.f.flowDash=!S.f.flowDash;save();b.textContent=S.f.flowDash?'新箭頭：虛線 ┅':'新箭頭：實線 ━';toast(S.f.flowDash?'之後新拉的箭頭都是虛線':'之後新拉的箭頭都是實線');return}
  if(act==='fZoom'){const z=+b.dataset.z;if(z===0)zoomFit();else setZoom(fz*(z>0?1.2:1/1.2));return}
@@ -1189,11 +1212,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(act==='cbAdd'){const id=b.dataset.id,j=+b.dataset.j;const bl=cblocks(id);const nb=b.dataset.k==='table'?{t:'table',tid:'cx_'+id+'__'+uid()}:{t:'text',v:''};if(nb.t==='table')S.t[nb.tid]=[{},{},{}];bl.splice(j,0,nb);save();reSec(id);if(nb.t==='text'){const f=$('s-'+id).querySelector(`[data-cb="${CSS.escape(id+'|'+j)}"]`);if(f)f.focus()}return}
  if(act==='cbUp'||act==='cbDn'){const id=b.dataset.id,j=+b.dataset.j;const bl=cblocks(id);const k=act==='cbUp'?j-1:j+1;if(k<0||k>=bl.length)return;[bl[j],bl[k]]=[bl[k],bl[j]];save();reSec(id);return}
  if(act==='cbDel'){const id=b.dataset.id,j=+b.dataset.j;arm(b,()=>{cblocks(id).splice(j,1);save();reSec(id);toast('已刪除這一段（Ctrl+Z 可復原）')});return}
- if(act==='fReset'){if(!S.flow.n.length){toast('流程圖已經是空白的');return}arm(b,()=>{S.t.ha.forEach(r=>{if(r.steps&&r.steps.length)r.stepText=haLabel(r)});binAdd({k:'flow',flow:JSON.parse(JSON.stringify(S.flow))});S.flow={n:[],e:[],seq:S.flow.seq};fsel=null;save();renderSec({id:'flow',title:''});markHA();toast('流程圖已清空（可到「最近刪除」還原）')});return}
+ if(act==='fReset'){if(!S.flow.n.length){toast('流程圖已經是空白的');return}confirmBox('清空流程圖？','流程圖上的框、文字、箭頭會全部清掉。<br>清空前的流程圖會放進「最近刪除」，可以還原。','確定清空',()=>{S.t.ha.forEach(r=>{if(r.steps&&r.steps.length)r.stepText=haLabel(r)});binAdd({k:'flow',flow:JSON.parse(JSON.stringify(S.flow))});S.flow={n:[],e:[],seq:S.flow.seq};fsel=null;save();renderSec({id:'flow',title:''});markHA();toast('流程圖已清空（可到「最近刪除」還原）')});return}
  if(act==='layout')return openLayout();
  if(act==='backup')return backup();
  if(act==='import')return $('importFile').click();
- if(act==='reset'){arm(b,()=>{commit();const it=IX.list.find(x=>x.id===IX.cur)||{};const tr=getTrash();tr.unshift({id:'p'+uid(),name:(it.name||S.f.prod||'未命名產品')+'（清空前）',at:Date.now(),data:lastSnap});setTrash(tr);const keep={co:S.f.co,hs:S.f.hs,vpSplit:S.f.vpSplit,orient:S.f.orient,hdr:S.f.hdr};S=defaults();Object.assign(S.f,keep);save();renderAll();updBinCount();b.textContent='清空這本';b.classList.remove('arm');toast('已清空成空白範本；清空前的內容在「最近刪除」')});return}
+ if(act==='reset'){confirmBox('清空這本計畫書？','目前這本的內容會全部清空，變回空白範本。<br>清空前的內容會放進「最近刪除」，30 天內可以還原。','確定清空',()=>{commit();const it=IX.list.find(x=>x.id===IX.cur)||{};const tr=getTrash();tr.unshift({id:'p'+uid(),name:(it.name||S.f.prod||'未命名產品')+'（清空前）',at:Date.now(),data:lastSnap});setTrash(tr);const keep={co:S.f.co,hs:S.f.hs,vpSplit:S.f.vpSplit,orient:S.f.orient,hdr:S.f.hdr};S=defaults();Object.assign(S.f,keep);save();renderAll();updBinCount();toast('已清空成空白範本；清空前的內容在「最近刪除」')});return}
 });
 document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[data-hz]'))setHz(e.target.value)});
 $('hs').addEventListener('change',e=>{S.f.hs=e.target.value;save();renderAll()});
