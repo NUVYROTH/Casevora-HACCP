@@ -147,7 +147,8 @@ td.dup{border-top-style:hidden}
 .colset td{vertical-align:middle}.colset .ed{min-height:34px;font-size:14px;padding:3px 6px}
 .ftools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
 .fgrid{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:12px;align-items:start}
-.fwrap{overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff;max-height:78vh}
+.fedit{position:absolute;z-index:6;border:2px solid #b8955a;border-radius:6px;padding:2px 6px;font-family:inherit;background:#fff;color:#16213a;text-align:center;box-sizing:border-box;resize:none;outline:none;box-shadow:0 4px 14px rgb(0 0 0 / .15)}
+.fwrap{position:relative;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff;max-height:78vh}
 .fwrap svg{display:block;width:720px;max-width:none;height:auto;touch-action:none;user-select:none}
 .fwrap .fn{cursor:move}.fwrap .fe{cursor:pointer}
 .fwrap .port{fill:#1d4f91;opacity:0;cursor:crosshair}.fwrap .fn:hover .port{opacity:.85}
@@ -586,13 +587,14 @@ const twCache=new Map();
 function tw(s,size,bold){const k=s+'|'+size+'|'+(bold?1:0);if(twCache.has(k))return twCache.get(k);mctx.font=`${bold?700:400} ${size}px ${FF}`;const w=mctx.measureText(s).width;twCache.set(k,w);return w}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{twCache.clear();if(document.getElementById('fwrap'))redrawFlow(true)});
 const lines=s=>String(s||'').split('\n');
+const sfs=n=>+n.fs||13,tfs=n=>+n.fs||(n.small?11:12);
 function nodeBox(n){
  if(n.kind==='group')return {x:n.x,y:n.y,w:n.w,h:n.h};
- if(n.kind==='text'){const L=lines(n.text),fs=n.small?11:12;return {x:n.x,y:n.y,w:Math.max(30,...L.map((l,i)=>tw(l,fs,i===0&&(n.red||n.small))))+6,h:L.length*(fs+4)+4}}
- const nl=(n.note||'').trim()?lines(n.note).length:0;
- const t1=(n.no?tw(n.no+' ',13,true):0)+tw(n.name||'',13);
- const w=Math.max(n.w||110,Math.ceil(t1+22),...(nl?lines(n.note).map(l=>Math.ceil(tw(l,10.5)+16)):[0]));
- return {x:n.x,y:n.y,w,h:32+nl*14};
+ if(n.kind==='text'){const L=lines(n.text),fs=tfs(n);return {x:n.x,y:n.y,w:Math.max(30,...L.map((l,i)=>tw(l,fs,i===0&&(n.red||n.small))))+6,h:L.length*(fs+4)+4}}
+ const fs=sfs(n),nfs=Math.round(fs*0.8*10)/10,nl=(n.note||'').trim()?lines(n.note).length:0;
+ const t1=(n.no?tw(n.no+' ',fs,true):0)+tw(n.name||'',fs);
+ const w=Math.max(n.w||110,Math.ceil(t1+22),...(nl?lines(n.note).map(l=>Math.ceil(tw(l,nfs)+16)):[0]));
+ return {x:n.x,y:n.y,w,h:Math.round(fs+19)+Math.round(nl*(nfs+3.5))};
 }
 function route(a,b){
  const ax=a.x+a.w/2,bx=b.x+b.w/2,ay=a.y+a.h/2,by=b.y+b.h/2;
@@ -616,11 +618,11 @@ function flowSVG(F,sel,forExport){
  F.e.forEach(x=>{const a=byId[x.from],b=byId[x.to];if(!a||!b)return;const d=route(nodeBox(a),nodeBox(b));const on=sel===x.id&&!forExport;
   e+=`<g class="fe" data-id="${x.id}">${forExport?'':`<path d="${d}" fill="none" stroke="transparent" stroke-width="12"/>`}<path d="${d}" fill="none" stroke="${on?FC.sel:FC.ink}" stroke-width="${on?2.4:1.4}" ${x.dash?'stroke-dasharray="5 4"':''} marker-end="url(#ah${on?'S':''})"/></g>`});
  F.n.filter(n=>n.kind!=='group').forEach(n=>{const b=nodeBox(n),on=sel===n.id&&!forExport;
-  if(n.kind==='text'){const fs=n.small?11:12;t+=`<g class="fn" data-id="${n.id}">${!forExport?`<rect x="${b.x-2}" y="${b.y-2}" width="${b.w+4}" height="${b.h+4}" fill="transparent" ${on?`stroke="${FC.sel}" stroke-width="1.5" stroke-dasharray="3 2"`:''}/>`:''}${lines(n.text).map((l,i)=>`<text x="${b.x+2}" y="${b.y+fs+1+i*(fs+4)}" font-size="${fs}" ${i===0&&(n.red||n.small)?'font-weight="700"':''} fill="${n.red?FC.ccp:FC.ink}">${T(l)}</text>`).join('')}</g>`;return}
+  if(n.kind==='text'){const fs=tfs(n);t+=`<g class="fn" data-id="${n.id}">${!forExport?`<rect x="${b.x-2}" y="${b.y-2}" width="${b.w+4}" height="${b.h+4}" fill="transparent" ${on?`stroke="${FC.sel}" stroke-width="1.5" stroke-dasharray="3 2"`:''}/>`:''}${lines(n.text).map((l,i)=>`<text x="${b.x+2}" y="${b.y+fs+1+i*(fs+4)}" font-size="${fs}" ${i===0&&(n.red||n.small)?'font-weight="700"':''} fill="${n.red?FC.ccp:FC.ink}">${T(l)}</text>`).join('')}</g>`;return}
   const st=n.type==='ccp'?[FC.ccp,FC.ccpS,2.2]:n.type==='oprp'?[FC.op,FC.opS,1.8]:[FC.ink,FC.card,1.4];
-  t+=`<g class="fn" data-id="${n.id}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="5" fill="${st[1]}" stroke="${on?FC.sel:st[0]}" stroke-width="${on?2.6:st[2]}"/><text x="${b.x+b.w/2}" y="${b.y+21}" text-anchor="middle" font-size="13" fill="${FC.ink}"><tspan font-weight="700">${T(n.no||'')}</tspan>${n.no?' ':''}${T(n.name||'')}</text>${(n.note||'').trim()?lines(n.note).map((l,i)=>`<text x="${b.x+b.w/2}" y="${b.y+37+i*14}" text-anchor="middle" font-size="10.5" fill="${FC.muted}">${T(l)}</text>`).join(''):''}${n.type==='ccp'?`<text x="${b.x+b.w-4}" y="${b.y+10}" text-anchor="end" font-size="8.5" font-weight="700" fill="${FC.ccp}">CCP</text>`:n.type==='oprp'?`<text x="${b.x+b.w-4}" y="${b.y+10}" text-anchor="end" font-size="8.5" font-weight="700" fill="${FC.op}">OPRP</text>`:''}${forExport?'':['t','r','b','l'].map(p=>{const c=p==='t'?[b.x+b.w/2,b.y]:p==='b'?[b.x+b.w/2,b.y+b.h]:p==='l'?[b.x,b.y+b.h/2]:[b.x+b.w,b.y+b.h/2];return `<circle class="port" data-id="${n.id}" cx="${c[0]}" cy="${c[1]}" r="6"/>`}).join('')}</g>`});
+  t+=`<g class="fn" data-id="${n.id}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="5" fill="${st[1]}" stroke="${on?FC.sel:st[0]}" stroke-width="${on?2.6:st[2]}"/><text x="${b.x+b.w/2}" y="${b.y+(sfs(n)+19)/2+sfs(n)*0.36}" text-anchor="middle" font-size="${sfs(n)}" fill="${FC.ink}"><tspan font-weight="700">${T(n.no||'')}</tspan>${n.no?' ':''}${T(n.name||'')}</text>${(n.note||'').trim()?lines(n.note).map((l,i)=>{const nf=Math.round(sfs(n)*0.8*10)/10;return `<text x="${b.x+b.w/2}" y="${b.y+Math.round(sfs(n)+19)+nf*0.45+i*(nf+3.5)}" text-anchor="middle" font-size="${nf}" fill="${FC.muted}">${T(l)}</text>`}).join(''):''}${n.type==='ccp'?`<text x="${b.x+b.w-4}" y="${b.y+10}" text-anchor="end" font-size="8.5" font-weight="700" fill="${FC.ccp}">CCP</text>`:n.type==='oprp'?`<text x="${b.x+b.w-4}" y="${b.y+10}" text-anchor="end" font-size="8.5" font-weight="700" fill="${FC.op}">OPRP</text>`:''}${forExport?'':['t','r','b','l'].map(p=>{const c=p==='t'?[b.x+b.w/2,b.y]:p==='b'?[b.x+b.w/2,b.y+b.h]:p==='l'?[b.x,b.y+b.h/2]:[b.x+b.w,b.y+b.h/2];return `<circle class="port" data-id="${n.id}" cx="${c[0]}" cy="${c[1]}" r="6"/>`}).join('')}</g>`});
  const sz=forExport?`width="${W}" height="${H}"`:`width="${Math.round(W*fz)}" height="${Math.round(H*fz)}" style="width:${Math.round(W*fz)}px"`;
- return `<svg class="fsvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" ${sz} font-family='${FF}'><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${FC.ink}"/></marker><marker id="ahS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${FC.sel}"/></marker></defs><rect width="${W}" height="${H}" fill="${FC.card}"/>${g}${e}${t}<path class="tmp" d="" fill="none" stroke="${FC.port}" stroke-width="1.6" stroke-dasharray="4 3"/></svg>`;
+ return `<svg class="fsvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" ${sz} font-family='${FF}'><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${FC.ink}"/></marker><marker id="ahS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${FC.sel}"/></marker></defs><rect width="${W}" height="${H}" fill="${FC.card}"/>${g}${e}${t}<path class="tmp" d="" fill="none" stroke="${FC.port}" stroke-width="1.6" stroke-dasharray="4 3"/><rect class="tmphl" x="0" y="0" width="0" height="0" rx="6" fill="none" stroke="${FC.port}" stroke-width="2.5" stroke-dasharray="5 3"/></svg>`;
 }
 let fsel=null,fclip=null;
 const SNAP=10,sn=v=>Math.round(v/SNAP)*SNAP;
@@ -629,10 +631,10 @@ function flowPanel(){const F=S.flow;const n=F.n.find(x=>x.id===fsel),ed=F.e.find
  if(n&&n.kind==='text')return `<b>文字</b><div class="pf"><label>內容（可換行）<textarea class="ed" data-fp="text" rows="3" maxlength="200">${esc(n.text)}</textarea></label><label><span><input type="checkbox" data-fp="red" ${n.red?'checked':''}> 紅字（CCP 說明）</span></label></div><button type="button" class="btn" data-act="fDel">刪除這段文字</button>`;
  if(n&&n.kind==='group')return `<b>虛線框</b><div class="pf"><label>標題<input class="ed" data-fp="label" value="${esc(n.label||'')}" maxlength="30"></label></div><p class="hint">拖曳右下角的方塊可以改大小。</p><button type="button" class="btn" data-act="fDel">刪除這個虛線框</button>`;
  if(ed){const a=F.n.find(x=>x.id===ed.from),b=F.n.find(x=>x.id===ed.to);return `<b>箭頭</b><p class="hint" style="margin:4px 0">${esc((a&&(a.no+' '+(a.name||'')))||'')} → ${esc((b&&(b.no+' '+(b.name||'')))||'')}</p><div class="pf"><label><span><input type="checkbox" data-fp="dash" ${ed.dash?'checked':''}> 虛線箭頭</span></label></div><button type="button" class="btn" data-act="fDel">刪除這條箭頭</button>`}
- return `<p class="hint" style="margin:0">點一下框、文字或箭頭就能編輯。<br>連線：滑鼠移到框上，從藍色小圓點拖到另一個框。<br>快捷鍵：Delete 刪除、Ctrl+C／Ctrl+V 複製貼上、Ctrl+Z 復原、Ctrl+Y 重做。<br>Ctrl+滾輪 縮放流程圖。</p>`;
+ return `<p class="hint" style="margin:0"><b>改文字</b>：在框上連點兩下（或選取後再點一下），直接輸入，按 Enter 完成。<br>點一下框、文字或箭頭，這裡也能編輯。<br>連線：滑鼠移到框上，從藍色小圓點拖到另一個框。<br>快捷鍵：Delete 刪除、Ctrl+C／Ctrl+V 複製貼上、Ctrl+Z 復原、Ctrl+Y 重做。<br>Ctrl+滾輪 縮放流程圖。</p>`;
 }
 function flowSec(){return `<h2>加工流程圖　<span data-b="prod"></span></h2>
- <div class="ftools noprint"><button type="button" class="btn pri" data-act="fAdd" data-k="step">＋ 新增步驟</button><button type="button" class="btn" data-act="fAdd" data-k="text">＋ 新增文字</button><button type="button" class="btn" data-act="fAdd" data-k="group">＋ 新增虛線框</button><span class="zoom"><button type="button" class="btn" data-act="fZoom" data-z="-1" aria-label="縮小">－</button><span class="stat" id="zlab">${Math.round(fz*100)}%</span><button type="button" class="btn" data-act="fZoom" data-z="1" aria-label="放大">＋</button><button type="button" class="btn" data-act="fZoom" data-z="0">看全部</button></span><button type="button" class="btn" data-act="fReset">清空流程圖</button>${impBtn('flow')}</div>
+ <div class="ftools noprint"><button type="button" class="btn pri" data-act="fAdd" data-k="step">＋ 新增步驟</button><button type="button" class="btn" data-act="fAdd" data-k="text">＋ 新增文字</button><button type="button" class="btn" data-act="fAdd" data-k="group">＋ 新增虛線框</button><button type="button" class="btn" data-act="fDash" title="選取箭頭時切換該箭頭；沒選取時設定之後新拉的箭頭">${S.f.flowDash?'新箭頭：虛線 ┅':'新箭頭：實線 ━'}</button><span class="zoom"><button type="button" class="btn" data-act="fFont" data-d="-1" title="選取的框或文字：字變小">A－</button><button type="button" class="btn" data-act="fFont" data-d="1" title="選取的框或文字：字變大">A＋</button></span><span class="zoom"><button type="button" class="btn" data-act="fZoom" data-z="-1" aria-label="縮小">－</button><span class="stat" id="zlab">${Math.round(fz*100)}%</span><button type="button" class="btn" data-act="fZoom" data-z="1" aria-label="放大">＋</button><button type="button" class="btn" data-act="fZoom" data-z="0">看全部</button></span><button type="button" class="btn" data-act="fReset">清空流程圖</button>${impBtn('flow')}</div>
  <div class="fgrid"><div class="fwrap" id="fwrap">${flowSVG(S.flow,fsel)}</div><aside class="fpanel noprint" id="fpanel">${flowPanel()}</aside></div>`}
 function redrawFlow(keepPanel){const w=$('fwrap');if(!w)return;w.innerHTML=flowSVG(S.flow,fsel);if(!keepPanel&&$('fpanel'))$('fpanel').innerHTML=flowPanel();const z=$('zlab');if(z)z.textContent=Math.round(fz*100)+'%'}
 function setZoom(z,cx,cy){const w=$('fwrap');if(!w)return;const old=fz;fz=Math.max(.3,Math.min(2.5,z));if(old===fz)return;
@@ -651,21 +653,23 @@ document.addEventListener('pointerdown',e=>{const w=e.target.closest&&e.target.c
  const fe=e.target.closest('.fe');
  if(fe){fsel=fe.dataset.id;redrawFlow();return}
  const fn=e.target.closest('.fn');
- if(fn){e.preventDefault();const n=F.n.find(x=>x.id===fn.dataset.id);fsel=n.id;drag={mode:'move',n,ox:pt.x-n.x,oy:pt.y-n.y,moved:false};redrawFlow();return}
+ if(fn){e.preventDefault();const n=F.n.find(x=>x.id===fn.dataset.id);const was=fsel===n.id;fsel=n.id;drag={mode:'move',n,ox:pt.x-n.x,oy:pt.y-n.y,moved:false,was};if(!was)redrawFlow();return}
  fsel=null;redrawFlow();
 });
 document.addEventListener('pointermove',e=>{if(!drag)return;{const w=$('fwrap'),r=w.getBoundingClientRect();if(e.clientY>r.bottom-30)w.scrollTop+=14;else if(e.clientY<r.top+30)w.scrollTop-=14;if(e.clientX>r.right-30)w.scrollLeft+=14;else if(e.clientX<r.left+30)w.scrollLeft-=14}const pt=svgPt(e);
  if(drag.mode==='move'){const nx=Math.max(0,sn(pt.x-drag.ox)),ny=Math.max(0,sn(pt.y-drag.oy));if(nx!==drag.n.x||ny!==drag.n.y){drag.n.x=nx;drag.n.y=ny;drag.moved=true;redrawFlow(true)}}
  else if(drag.mode==='resize'){drag.n.w=Math.max(60,sn(pt.x-drag.ox));drag.n.h=Math.max(40,sn(pt.y-drag.oy));redrawFlow(true)}
- else if(drag.mode==='link'){const p=$('fwrap').querySelector('.tmp');if(p)p.setAttribute('d',`M${drag.sx},${drag.sy} L${pt.x},${pt.y}`)}
+ else if(drag.mode==='link'){const p=$('fwrap').querySelector('.tmp');const tg=nearNode(pt,drag.from);const hl=$('fwrap').querySelector('.tmphl');drag.tgt=tg;if(tg){const b=nodeBox(tg);hl.setAttribute('x',b.x-4);hl.setAttribute('y',b.y-4);hl.setAttribute('width',b.w+8);hl.setAttribute('height',b.h+8);if(p)p.setAttribute('d',`M${drag.sx},${drag.sy} L${b.x+b.w/2},${b.y+b.h/2}`)}else{hl.setAttribute('width',0);if(p)p.setAttribute('d',`M${drag.sx},${drag.sy} L${pt.x},${pt.y}`)}}
 });
 document.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;
  if(d.mode==='link'){const el=document.elementFromPoint(e.clientX,e.clientY);const fn=el&&el.closest&&el.closest('#fwrap .fn');const F=S.flow;
-  const tgt=fn&&F.n.find(x=>x.id===fn.dataset.id);
-  if(tgt&&tgt.id!==d.from&&tgt.kind==='step'&&!F.e.some(x=>x.from===d.from&&x.to===tgt.id)){const ne={id:'e'+(F.seq++),from:d.from,to:tgt.id};F.e.push(ne);fsel=ne.id;save();toast('已新增箭頭')}
+  const tgt=(fn&&F.n.find(x=>x.id===fn.dataset.id&&x.kind!=='group'))||d.tgt||nearNode(svgPt(e),d.from);
+  if(tgt&&tgt.id!==d.from&&tgt.kind!=='group'&&!F.e.some(x=>x.from===d.from&&x.to===tgt.id)){const ne={id:'e'+(F.seq++),from:d.from,to:tgt.id,dash:!!S.f.flowDash};F.e.push(ne);fsel=ne.id;save();toast('已新增箭頭')}
   redrawFlow();return}
  if(d.moved||d.mode==='resize')save();
+ else if(d.mode==='move'&&d.was)startInline(d.n);
 });
+document.addEventListener('dblclick',e=>{const fn=e.target.closest&&e.target.closest('#fwrap .fn');if(!fn)return;const n=S.flow.n.find(x=>x.id===fn.dataset.id);if(n){fsel=n.id;startInline(n)}});
 const typing=()=>{const a=document.activeElement;return a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT'||a.isContentEditable)};
 const onFlow=()=>$('s-flow')&&!$('s-flow').hidden&&$('modal').hidden;
 document.addEventListener('keydown',e=>{
@@ -688,9 +692,23 @@ document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||t.dataset.
  obj[k]=t.type==='checkbox'?t.checked:t.type==='number'?Math.max(60,Math.min(400,+t.value||110)):t.value;
  if(k==='no')sortHA();save();redrawFlow(true);if(k==='no'||k==='name')markHA()});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.fp==='type'){redrawFlow(true)}});
+function nearNode(pt,from){let best=null,bd=40;S.flow.n.forEach(n=>{if(n.kind==='group'||n.id===from)return;const b=nodeBox(n);const dx=Math.max(b.x-pt.x,0,pt.x-(b.x+b.w)),dy=Math.max(b.y-pt.y,0,pt.y-(b.y+b.h));const d=Math.hypot(dx,dy);if(d<bd){bd=d;best=n}});return best}
+function startInline(n){const w=$('fwrap');if(!w||w.querySelector('.fedit'))return;const g=w.querySelector(`.fn[data-id="${CSS.escape(n.id)}"]`);if(!g)return;
+ const r=(n.kind==='group'?g.querySelector('text')||g.querySelector('rect'):g.querySelector('rect')).getBoundingClientRect(),wr=w.getBoundingClientRect();
+ const multi=n.kind==='text';const el=document.createElement(multi?'textarea':'input');el.className='fedit';
+ el.value=n.kind==='step'?((n.no?n.no+' ':'')+(n.name||'')):n.kind==='text'?(n.text||''):(n.label||'');
+ const fs=(n.kind==='text'?tfs(n):n.kind==='group'?12:sfs(n))*fz;
+ Object.assign(el.style,{left:(r.left-wr.left+w.scrollLeft-4)+'px',top:(r.top-wr.top+w.scrollTop-4)+'px',width:Math.max(140,r.width+8)+'px',height:(multi?Math.max(48,r.height+12):Math.max(30,Math.min(r.height+8,fs*2.4)))+'px',fontSize:fs+'px'});
+ if(n.kind==='group')el.placeholder='虛線框標題（可留空）';
+ w.appendChild(el);el.focus();el.select();let done=false;
+ const fin=ok=>{if(done)return;done=true;const v=el.value;el.remove();if(!ok){redrawFlow();return}
+  if(n.kind==='step'){const m=/^\s*(\d+(?:\s*-\s*\d+)*)\s*[.．、]?\s*(.*)$/.exec(v);const oldNo=n.no;if(m){n.no=m[1].replace(/\s+/g,'');n.name=m[2].trim()||n.name}else n.name=v.trim()||n.name;if(n.no!==oldNo)sortHA();markHA()}
+  else if(n.kind==='text')n.text=v;else n.label=v.trim();save();redrawFlow()};
+ el.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();fin(false)}else if(e.key==='Enter'&&(!multi||e.ctrlKey)){e.preventDefault();fin(true)}e.stopPropagation()});
+ el.addEventListener('blur',()=>fin(true));el.addEventListener('pointerdown',e=>e.stopPropagation())}
 function flowAdd(kind){const F=S.flow;const w=$('fwrap');
  const vx=w?(w.scrollLeft/fz):0,vy=w?(w.scrollTop/fz):0,vw=w?w.clientWidth/fz:700;
- const n=kind==='step'?{id:'n'+(F.seq++),kind,x:sn(vx+Math.max(20,vw-180)),y:sn(vy+30),w:110,no:'',name:'新步驟',note:'',type:''}:kind==='text'?{id:'n'+(F.seq++),kind,x:sn(vx+Math.max(20,vw-200)),y:sn(vy+30),text:'說明文字'}:{id:'n'+(F.seq++),kind,x:sn(vx+40),y:sn(vy+40),w:300,h:160,label:'虛線框'};
+ const n=kind==='step'?{id:'n'+(F.seq++),kind,x:sn(vx+Math.max(20,vw-180)),y:sn(vy+30),w:110,no:'',name:'新步驟',note:'',type:''}:kind==='text'?{id:'n'+(F.seq++),kind,x:sn(vx+Math.max(20,vw-200)),y:sn(vy+30),text:'說明文字'}:{id:'n'+(F.seq++),kind,x:sn(vx+40),y:sn(vy+40),w:300,h:160,label:''};
  if(kind==='step'){const nums=F.n.filter(x=>x.kind==='step').map(x=>parseInt(x.no)).filter(x=>!isNaN(x));n.no=String((nums.length?Math.max(...nums):0)+1);S.t.ha.push(...haBlankRows(n.id));sortHA()}
  F.n.push(n);fsel=n.id;save();redrawFlow();markHA();if(kind==='step')toast(`已新增步驟 ${n.no}，危害分析也自動新增了 B／C／P 三列`);
  const f=$('fpanel')&&$('fpanel').querySelector('[data-fp=name],[data-fp=text],[data-fp=label]');if(f){f.focus();f.select()}}
@@ -978,7 +996,7 @@ function confirmImport(sec,fname,res){
 }
 
 // ===== 使用說明（圖文卡片；每次更新功能時同步更新 GUIDE_VER、卡片與更新紀錄）=====
-const GUIDE_VER='v13 · 2026-12-02';
+const GUIDE_VER='v14 · 2026-12-02';
 const N=n=>`<span class="gx-n">${n}</span>`;
 const GB=(t,c='',n)=>`<span class="gx-bn">${n?N(n):''}<span class="gx-b ${c}">${t}</span></span>`;
 const GI=(t,hl,n)=>`${n?N(n):''}<span class="gx-in ${hl?'hl':''}">${t}</span>`;
@@ -1005,7 +1023,7 @@ function guideHTML(){return `<div class="gview"><details open><summary>📖 HACC
  ${STEP(4,'編輯表格',`<div class="gx-c"><table class="gx-tb"><tr><th>項目</th><th>內容</th><th></th></tr><tr><td>主要原料</td><td><span class="gx-in hl" style="display:block">原料A、原料B</span></td><td>${N(1)}</td></tr><tr><td>保存方式</td><td>冷凍</td><td><span class="gx-row">${N(2)}<span class="gx-b hl">↑↓＋✕</span></span></td></tr></table><div class="gx-row">${GB('＋ 新增一列','hl',3)}${GB('📥 從 Word／Excel 匯入','',4)}</div></div>`,
   `<p>直接點儲存格${N(1)}就能打字，會自動儲存。</p><p>每列右邊${N(2)}：上移、下移、在下方插入、刪除（✕ 要按兩次）。</p><p>「＋ 新增一列」${N(3)}加在最後；「從 Word／Excel 匯入」${N(4)}把既有文件的表格讀進來。</p><p><b>⚙ 欄位設定</b>：每個表格都能新增、刪除、改名、調整順序與寬度；可設定「上層標題」（例如把「半年」放進「年度檢驗排程」底下）、「勾選 ✓」類型，以及<b>相同內容合併</b>（上下內容一樣時合併成一格）。</p>`)}
  ${STEP(5,'加工流程圖',`<div class="gx-c"><div class="gx-row">${GB('＋ 新增步驟','dk hl',1)}${GB('＋ 新增虛線框')}<span class="gx-s">－ 100% ＋</span></div><div class="gx-col"><span class="gx-box hl">1-1 原料驗收<i class="pt"></i></span>${N(2)}<span class="gx-ar"></span><span class="gx-box">2-1 原料儲存</span><span class="gx-ar"></span><span class="gx-box ccp">5 加熱　CCP</span></div></div>`,
-  `<p>按「＋ 新增步驟」${N(1)}出現一個框，<b>拖到想要的位置</b>，會自動對齊格線；危害分析會自動新增 B／C／P 三列，並依編號排序。</p><p><b>拉箭頭</b>${N(2)}：滑鼠移到框上，從藍色小圓點拖到另一個框。上下對齊時會畫直線。</p><p>點一下框可改編號、名稱、框內說明，或設成 CCP（紅框）、OPRP（橘框）。Ctrl＋滾輪縮放；選取後 Ctrl＋C／V 複製貼上，Delete 刪除。</p>`)}
+  `<p>按「＋ 新增步驟」${N(1)}出現一個框，<b>拖到想要的位置</b>，會自動對齊格線；危害分析會自動新增 B／C／P 三列，並依編號排序。</p><p><b>拉箭頭</b>${N(2)}：滑鼠移到框上，從藍色小圓點拖到另一個框。上下對齊時會畫直線。</p><p><b>改文字</b>：在框上連點兩下就能直接打字（例如「3 冷卻」會自動拆成編號 3、名稱冷卻），按 Enter 完成。選取框或文字後按「A－／A＋」調整字體大小。「新箭頭：實線／虛線」可切換箭頭樣式。拉箭頭時只要拖到框的附近就會自動接上。</p><p>點一下框，右邊也可改編號、名稱、框內說明，或設成 CCP（紅框）、OPRP（橘框）。Ctrl＋滾輪縮放；選取後 Ctrl＋C／V 複製貼上，Delete 刪除。</p>`)}
  ${STEP(6,'危害分析與流程圖連動',`<div class="gx-c"><div class="gx-row">${GB('依流程圖編號排序','hl',2)}</div><table class="gx-tb"><tr><th>加工步驟</th><th>危害</th><th>顯著</th></tr><tr><td>${N(1)}<span class="gx-b hl" style="border-style:dashed">1-1.原料驗收</span></td><td>B：病原菌</td><td>N</td></tr><tr><td><span class="gx-s">1-1.原料驗收</span></td><td>C：無</td><td></td></tr><tr><td><span class="gx-b" style="border-style:dashed">5.加熱</span></td><td>B：病原菌</td><td style="color:#b42318;font-weight:700">Y</td></tr></table></div>`,
   `<p>「加工步驟」${N(1)}直接連到流程圖：流程圖改編號或名稱，危害分析<b>自動跟著改</b>。點一下可重新選擇步驟（可複選），也可加補充說明。</p><p>「依流程圖編號排序」${N(2)}依 1-1～1-99、2-1～2-99… 排好。流程圖刪掉的步驟會以紅字提醒。</p>`)}
  ${STEP(7,'從 Word／Excel 匯入',`<div class="gx-c"><div class="gx-dash">📥 從 Word／Excel 匯入</div><table class="gx-tb"><tr><th>加工步驟</th><th>危害</th></tr><tr><td>1-1.原料驗收</td><td>B：病原菌</td></tr><tr><td>5.加熱</td><td>B：病原菌</td></tr></table>${N(1)}<div class="gx-row"><span class="gx-s">☑ 流程圖沒有的編號，自動新增</span></div><div class="gx-row">${GB('加在後面')}${GB('取代現有資料','dk hl',2)}</div></div>`,
@@ -1020,7 +1038,7 @@ function guideHTML(){return `<div class="gview"><details open><summary>📖 HACC
  <h4 class="gh">快捷鍵</h4>
  <table class="gkeys"><tr><td>Ctrl＋Z</td><td>復原上一步（表格、流程圖都可用）</td></tr><tr><td>Ctrl＋Y</td><td>重做</td></tr><tr><td>Ctrl＋C／Ctrl＋V</td><td>流程圖選取步驟後複製、貼上（連同危害分析內容）</td></tr><tr><td>Delete</td><td>刪除流程圖中選取的項目</td></tr><tr><td>Ctrl＋滾輪</td><td>縮放流程圖</td></tr><tr><td>Esc</td><td>關閉視窗</td></tr></table>
  <details style="margin-top:14px"><summary>更新紀錄</summary><ul style="font-size:14px">
-  <li><b>v13</b>：每個表格可用「⚙ 欄位設定」新增／刪除／改名欄位、設定上層標題與勾選欄、相同內容合併；判定樹自動編號、加上箭頭；本計畫判定結果可編輯、可加欄位；危害分析可選「B：」代碼或「B 生物性危害：」文字寫法；自訂章節可插入表格；表頭文字置中；畫面上的頁次自動帶入。</li><li><b>v12</b>：改為 Casevoras 工作台版面（左側選單、Logo）；使用說明改為圖文卡片；「匯出備份／匯入備份」改名為「下載備份／從備份還原」。</li>
+  <li><b>v14</b>：流程圖連點兩下直接改文字；拉箭頭拖到附近自動接上；虛線箭頭切換；A－／A＋ 調整字體；新虛線框預設不顯示標題。</li><li><b>v13</b>：每個表格可用「⚙ 欄位設定」新增／刪除／改名欄位、設定上層標題與勾選欄、相同內容合併；判定樹自動編號、加上箭頭；本計畫判定結果可編輯、可加欄位；危害分析可選「B：」代碼或「B 生物性危害：」文字寫法；自訂章節可插入表格；表頭文字置中；畫面上的頁次自動帶入。</li><li><b>v12</b>：改為 Casevoras 工作台版面（左側選單、Logo）；使用說明改為圖文卡片；「匯出備份／匯入備份」改名為「下載備份／從備份還原」。</li>
   <li><b>v11</b>：新增「從範例開始」（虛構的範例產品）。</li>
   <li><b>v10</b>：移除內建範例資料，網頁版只剩空白範本。</li>
   <li><b>v9</b>：每一頁都有表頭、頁次逐頁計算；不再印出瀏覽器的日期與網址；頁首頁尾 6 格自訂。</li>
@@ -1127,6 +1145,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(act==='secAdd'){const id='c_'+uid();S.secs.push({id,title:'新章節',on:true,custom:true});S.custom[id]={body:''};save();renderAll();location.hash='toc';return}
  if(act==='export')return openExport();
  if(act==='fAdd')return flowAdd(b.dataset.k);
+ if(act==='fFont'){const n=S.flow.n.find(x=>x.id===fsel);if(!n||n.kind==='group'){toast('先點一下要調整的框或文字');return}const cur=n.kind==='text'?tfs(n):sfs(n);n.fs=Math.max(9,Math.min(28,cur+(+b.dataset.d)));save();redrawFlow();toast('字體大小：'+n.fs);return}
+ if(act==='fDash'){const ed=S.flow.e.find(x=>x.id===fsel);if(ed){ed.dash=!ed.dash;save();redrawFlow();toast(ed.dash?'這條箭頭改成虛線':'這條箭頭改成實線');return}S.f.flowDash=!S.f.flowDash;save();b.textContent=S.f.flowDash?'新箭頭：虛線 ┅':'新箭頭：實線 ━';toast(S.f.flowDash?'之後新拉的箭頭都是虛線':'之後新拉的箭頭都是實線');return}
  if(act==='fZoom'){const z=+b.dataset.z;if(z===0)zoomFit();else setZoom(fz*(z>0?1.2:1/1.2));return}
  if(act==='planNew')return openPlanNew();
  if(act==='planMgr')return openPlanMgr();
