@@ -140,6 +140,11 @@ h3{font-size:17px;margin:20px 0 8px}
 .down::before,.down::after{content:"";width:2px;height:12px;background:var(--brand)}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap}
 .t-ccp{background:var(--ccp-soft);color:var(--ccp)}.t-op{background:var(--op-soft);color:var(--op)}.t-prp{background:var(--ok-soft);color:var(--ok)}
+.dh td{text-align:center;vertical-align:middle}
+td.dup{border-top-style:hidden}
+.down::after{content:'';width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid var(--brand);background:none}
+.branch::after{content:'';position:absolute;right:-3px;top:-4px;border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:7px solid var(--brand)}
+.colset td{vertical-align:middle}.colset .ed{min-height:34px;font-size:14px;padding:3px 6px}
 .ftools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
 .fgrid{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:12px;align-items:start}
 .fwrap{overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff;max-height:78vh}
@@ -188,44 +193,45 @@ h3{font-size:17px;margin:20px 0 8px}
 /* print mode: applied before printing and while measuring pages */
 body.pm{background:#fff;color:#111;font-size:11px;color-scheme:light}
 body.pm main{max-width:none;padding:0;margin:0}
-body.pm .grid{min-width:0!important}
-body.pm.por .grid{font-size:9px}
-body.pm.por .grid th,body.pm.por .grid td{padding:2px 3px}
-body.pm.por .node{font-size:9px;padding:2px 2px}
-body.pm.por .lane h4{font-size:10px}
+#printRoot .grid{min-width:0!important}
+#printRoot.por .grid{font-size:9px}
+#printRoot.por .grid th,#printRoot.por .grid td{padding:2px 3px}
+#printRoot.por .node{font-size:9px;padding:2px 2px}
+#printRoot.por .lane h4{font-size:10px}
 body.pm main .sec.pon,body.pm main .sec.pon[hidden]{display:block!important;border:0;border-radius:0;padding:0;break-before:page;background:#fff}
 body.pm main .sec:not(.pon){display:none!important}
 body.pm main .sec.pon.first{break-before:auto}
-body.pm .noprint,body.pm header.app,body.pm nav.tabs{display:none!important}
-body.pm .printonly{display:block}
-body.pm .scroll{overflow:visible;border:0;max-height:none}
-body.pm .grid thead{position:static}body.pm .g-ha td:first-child{position:static;box-shadow:none}
-body.pm .grid{font-size:10px;color:#111}
-body.pm .grid th,body.pm .grid td{padding:3px 5px;border:1px solid #777}
-body.pm .grid thead th{background:#eee}
-body.pm .grid tr{break-inside:avoid}
-body.pm .dh td{border-color:#333;padding:3px 7px;height:24px}
-body.pm td.dup .ce,body.pm td.dup .stepbtn{opacity:0}
-body.pm .empty{visibility:hidden}
-body.pm .ce:hover,body.pm .ce:focus{background:none;box-shadow:none}
-body.pm .ed{border:0;border-bottom:1px solid #888;border-radius:0;padding:0 2px;min-height:0;background:transparent;color:#111}
-body.pm input[type=date].ed{display:none}
-body.pm .ed::placeholder{color:transparent}
-body.pm .fgrid{display:block}body.pm .fwrap{border:0;overflow:visible;max-height:none;background:none}
-body.pm .fwrap svg{width:100%!important;max-width:100%;height:auto!important;max-height:860px;margin:0 auto}
-body.pm:not(.por) .fwrap svg{max-height:560px}
-body.pm .stepbtn{border:0;background:none;padding:0;color:#111;min-height:0}
-body.pm .roc{font-size:15px;color:#111}
-body.pm .chk{border:0;background:none;width:auto;height:auto;color:#111}
-body.pm .lanes{grid-template-columns:repeat(6,1fr)}body.pm .prep{grid-template-columns:repeat(4,1fr)}
-body.pm .node{font-size:10px;padding:2px 4px}body.pm .mrow .node{font-size:11px;padding:3px 6px}
-body.pm .arrow,body.pm .mainline .arrow{height:8px}
-body.pm .kpi b{font-size:22px}
+#printRoot .noprint,#printRoot header.app,#printRoot nav.tabs{display:none!important}
+#printRoot .printonly{display:block}
+#printRoot .scroll{overflow:visible;border:0;max-height:none}
+#printRoot .grid thead{position:static}#printRoot .g-ha td:first-child{position:static;box-shadow:none}
+#printRoot .grid{font-size:10px;color:#111}
+#printRoot .grid th,#printRoot .grid td{padding:3px 5px;border:1px solid #777}
+#printRoot .grid thead th{background:#eee}
+#printRoot .grid tr{break-inside:avoid}
+#printRoot .dh td{border-color:#333;padding:3px 7px;height:24px}
+#printRoot td.dup .ce,#printRoot td.dup .stepbtn{opacity:0}
+#printRoot .ce:hover,#printRoot .ce:focus{background:none;box-shadow:none}
+#printRoot .ed{border:0;border-bottom:1px solid #888;border-radius:0;padding:0 2px;min-height:0;background:transparent;color:#111}
+#printRoot input[type=date].ed{display:none}
+#printRoot .ed::placeholder{color:transparent}
+#printRoot .fgrid{display:block}#printRoot .fwrap{border:0;overflow:visible;max-height:none;background:none}
+#printRoot .fwrap svg{width:100%!important;max-width:100%;height:auto!important;max-height:860px;margin:0 auto}
+#printRoot:not(.por) .fwrap svg{max-height:560px}
+#printRoot .stepbtn{border:0;background:none;padding:0;color:#111;min-height:0}
+#printRoot .roc{font-size:15px;color:#111}
+#printRoot .chk{border:0;background:none;width:auto;height:auto;color:#111}
+#printRoot .lanes{grid-template-columns:repeat(6,1fr)}#printRoot .prep{grid-template-columns:repeat(4,1fr)}
+#printRoot .node{font-size:10px;padding:2px 4px}#printRoot .mrow .node{font-size:11px;padding:3px 6px}
+#printRoot .arrow,#printRoot .mainline .arrow{height:8px}
+#printRoot .kpi b{font-size:22px}
 @media print{.toast,.modal{display:none!important}body::before{display:none}html,body{margin:0!important;padding:0!important;background:#fff!important}:root{padding:0!important}}
 #printRoot{display:none}
 body.pm>*:not(#printRoot):not(style):not(script){display:none!important}
 body.pm{margin:0;padding:0}
 body.pm #printRoot{display:block;background:#fff;color:#111}
+#printRoot.measure{display:block;position:absolute;left:-30000px;top:0;visibility:hidden;pointer-events:none}
+#printRoot{font-size:11px;color:#111;background:#fff;color-scheme:light}
 .ppage{width:210mm;height:296mm;padding:14mm 10mm;box-sizing:border-box;position:relative;overflow:hidden;break-after:page;background:#fff;color:#111}
 .ppage.land{width:297mm;height:209mm}
 .ppage:last-child{break-after:auto}
@@ -233,11 +239,11 @@ body.pm #printRoot{display:block;background:#fff;color:#111}
 .phdr{top:5mm}.pftr{bottom:5mm}
 .phdr span,.pftr span{flex:1;white-space:pre-wrap}.phdr span:nth-child(2),.pftr span:nth-child(2){text-align:center}.phdr span:nth-child(3),.pftr span:nth-child(3){text-align:right}
 .pbody>*:first-child{margin-top:0}
-body.pm .dh{margin-bottom:10px}
-body.pm .grid{table-layout:fixed;width:100%!important}
-body.pm .grid th,body.pm .grid td{white-space:normal;overflow-wrap:anywhere;word-break:break-all}
-body.pm .grid .chk{font-size:9px}
-body.pm .grid th{word-break:keep-all}
+#printRoot .dh{margin-bottom:10px}
+#printRoot .grid{table-layout:fixed;width:100%!important}
+#printRoot .grid th,#printRoot .grid td{white-space:normal;overflow-wrap:anywhere;word-break:break-all}
+#printRoot .grid .chk{font-size:9px}
+#printRoot .grid th{word-break:keep-all}
 .lay{display:grid;gap:14px;margin-top:10px}
 .lay fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0}
 .lay legend{font-weight:700;font-size:14px;padding:0 4px}
@@ -384,9 +390,14 @@ const COLS={
  ha:[{k:'step',l:'加工步驟',grp:1},{k:'h',l:'食品安全之危害'},{k:'why',l:'判斷左列之理由'},{k:'prp',l:'作業前提方案（PRP）'},{k:'sev',l:'嚴重性',g:G2,c:1},{k:'lik',l:'可能性',g:G2,c:1},{k:'lvl',l:'程度',g:G2,c:1},{k:'sig',l:'顯著性危害',c:1},{k:'q1',l:'Q1',g:G3,c:1},{k:'q2',l:'Q2',g:G3,c:1},{k:'q3',l:'Q3',g:G3,c:1},{k:'q4',l:'Q4',g:G3,c:1},{k:'cls',l:'分類',c:1}],
  prp:PCOLS('前提方案管制點'),
  ccp:PCOLS('重要管制點'),
- tree:[{k:'q',l:'問題'},{k:'yes',l:'答「是」'},{k:'no',l:'答「否」'}]
+ tree:[{k:'_n',l:'題號',auto:1,c:1},{k:'q',l:'問題'},{k:'yes',l:'答「是」'},{k:'no',l:'答「否」'}],
+ res:[{k:'step',l:'加工步驟'},{k:'h',l:'顯著危害'},{k:'q1',l:'Q1',c:1},{k:'q2',l:'Q2',c:1},{k:'q3',l:'Q3',c:1},{k:'q4',l:'Q4',c:1},{k:'cls',l:'結果',c:1}]
 };
-const CW={rev:[15,18,45,10,10],team:[10,14,30,32,12],product:[30,70],monitor:[13,6,22,11,5,5,5,5,5,10],ha:[9,10,14,16,8,7,4,5,3,3,3,3,6],prp:[8,10,13,8,12,6,7,14,9,13],ccp:[8,10,13,8,12,6,7,14,9,13],tree:[60,20,20]};
+const CW={tree:[8,56,18,18],res:[26,34,8,8,8,8,8],rev:[15,18,45,10,10],team:[10,14,30,32,12],product:[30,70],monitor:[13,6,22,11,5,5,5,5,5,10],ha:[9,10,14,16,8,7,4,5,3,3,3,3,6],prp:[8,10,13,8,12,6,7,14,9,13],ccp:[8,10,13,8,12,6,7,14,9,13],tree:[60,20,20]};
+function getCols(tid){return (S.cols&&S.cols[tid])||COLS[tid]||(String(tid).startsWith('cx_')?[{k:'a',l:'欄位1'},{k:'b',l:'欄位2'},{k:'c',l:'欄位3'}]:[])}
+function colWidths(tid,cols){if(S.cols&&S.cols[tid]){const s=cols.reduce((a,c)=>a+(+c.w||10),0)||1;return cols.map(c=>Math.round((+c.w||10)/s*1000)/10)}return CW[tid]&&CW[tid].length===cols.length?CW[tid]:null}
+function ownerOf(tid){return {rev:'cover',team:'team',product:'product',monitor:'monitor',ha:'ha',prp:'prp',ccp:'ccp',tree:'tree',res:'tree'}[tid]||(String(tid).startsWith('cx_')?tid.slice(3):tid)}
+const NOCOLSET=new Set(['tree']);
 const MINW={monitor:900,ha:1250,prp:1050,ccp:1050,team:760};
 const BUILTIN=[['team','HACCP小組名單'],['product','產品資訊表'],['monitor','食品監測計畫表'],['flow','加工流程圖'],['tree','CCP判定樹'],['ha','危害分析表'],['prp','作業前提方案管制表'],['ccp','重要管制點計畫表']];
 
@@ -414,7 +425,7 @@ function blankPlan(){return defaults()}
 const DEMO={"v": 1, "f": {"co": "範例食品股份有限公司", "prod": "範例產品", "no": "DEMO-01", "unit": "HACCP管制小組", "ver": "1.0", "date": "2026-01-15", "hs": "B", "vpSplit": true, "orient": "portrait", "hdr": {"tl": "", "tc": "", "tr": "", "bl": "", "bc": "", "br": ""}, "layoutV": 1, "s1": "", "s2": "", "s3": "", "prpNote": "", "ccpNote": ""}, "secs": [{"id": "team", "title": "HACCP小組名單", "on": true}, {"id": "product", "title": "產品資訊表", "on": true}, {"id": "monitor", "title": "食品監測計畫表", "on": true}, {"id": "flow", "title": "加工流程圖", "on": true}, {"id": "tree", "title": "CCP判定樹", "on": true}, {"id": "ha", "title": "危害分析表", "on": true}, {"id": "prp", "title": "作業前提方案管制表", "on": true}, {"id": "ccp", "title": "重要管制點計畫表", "on": true}], "custom": {}, "pages": {}, "bin": [], "t": {"rev": [{}, {}, {}, {}, {}], "team": [{"name": "王小明", "title": "品保主管", "duty": "統籌 HACCP 系統", "exp": "（範例）", "note": ""}, {"name": "陳小華", "title": "生產組長", "duty": "監督 CCP 執行", "exp": "（範例）", "note": ""}], "product": [{"f": "產品名稱", "v": "範例產品"}, {"f": "產品特性（物理／化學／生物，如 pH、水活性）", "v": ""}, {"f": "主要原料", "v": "原料A、原料B"}, {"f": "副原料／調味料", "v": "鹽、糖"}, {"f": "食品添加物", "v": ""}, {"f": "加工方式", "v": "混合、加熱、冷卻"}, {"f": "包裝材質及方式", "v": ""}, {"f": "產品規格（重量／尺寸）", "v": ""}, {"f": "保存方式及條件", "v": "冷凍，-18℃以下"}, {"f": "保存期限", "v": ""}, {"f": "過敏原資訊", "v": ""}, {"f": "銷售對象及消費方式", "v": ""}, {"f": "標示說明", "v": ""}, {"f": "運送方式及條件", "v": ""}], "monitor": [{"m": "原料A", "cat": "原料", "i": "微生物", "sup": "範例供應商", "q1": true, "q2": true, "q3": true, "q4": true, "qb": false, "lab": "自行檢驗"}, {"m": "原料A", "cat": "原料", "i": "重金屬", "sup": "範例供應商", "qb": true, "lab": "委外檢驗"}, {"m": "原料B", "cat": "原料", "i": "農藥殘留", "sup": "範例供應商", "qb": true, "lab": "委外檢驗"}], "ha": [{"steps": ["s1"], "sub": "", "h": "B：病原菌", "why": "1.收貨時間過長導致回溫", "prp": "1.依倉儲管理程序執行", "sev": "3", "lik": "1", "lvl": "3", "sig": "N"}, {"steps": ["s1"], "sub": "", "h": "C：無"}, {"steps": ["s1"], "sub": "", "h": "P：無"}, {"steps": ["s2"], "sub": "", "h": "B：無"}, {"steps": ["s2"], "sub": "", "h": "C：無"}, {"steps": ["s2"], "sub": "", "h": "P：無"}, {"steps": ["s3"], "sub": "", "h": "B：無"}, {"steps": ["s3"], "sub": "", "h": "C：無"}, {"steps": ["s3"], "sub": "", "h": "P：無"}, {"steps": ["s4"], "sub": "", "h": "B：無"}, {"steps": ["s4"], "sub": "", "h": "C：無"}, {"steps": ["s4"], "sub": "", "h": "P：無"}, {"steps": ["s5"], "sub": "", "h": "B：無"}, {"steps": ["s5"], "sub": "", "h": "B：病原菌", "why": "1.加熱不足", "prp": "1.依製程管理程序執行", "sev": "3", "lik": "4", "lvl": "6", "sig": "Y", "q1": "N", "q2": "Y", "q3": "N", "q4": "Y", "cls": "CCP"}, {"steps": ["s5"], "sub": "", "h": "P：無"}, {"steps": ["s6"], "sub": "", "h": "B：無"}, {"steps": ["s6"], "sub": "", "h": "C：無"}, {"steps": ["s6"], "sub": "", "h": "P：無"}, {"steps": ["s7"], "sub": "", "h": "B：無"}, {"steps": ["s7"], "sub": "", "h": "C：無"}, {"steps": ["s7"], "sub": "", "h": "P：無"}, {"steps": ["s8"], "sub": "", "h": "B：無"}, {"steps": ["s8"], "sub": "", "h": "C：無"}, {"steps": ["s8"], "sub": "", "h": "P：金屬異物", "why": "1.設備磨損", "prp": "1.每日點檢設備", "sev": "3", "lik": "4", "lvl": "6", "sig": "Y", "q1": "N", "q2": "Y", "q3": "N", "q4": "Y", "cls": "CCP"}, {"steps": ["s9"], "sub": "", "h": "B：無"}, {"steps": ["s9"], "sub": "", "h": "C：無"}, {"steps": ["s9"], "sub": "", "h": "P：無"}], "prp": [{"pt": "器具清潔", "hz": "微生物", "lim": "不得超出規範標準", "mi": "總生菌數", "mm": "快速檢測片", "mf": "每週", "mp": "品保人員", "fix": "重新清洗消毒", "rec": "清潔紀錄表", "ver": "每週確認"}], "ccp": [{"pt": "加熱（CCP1）", "hz": "病原菌", "lim": "中心溫度≧75℃", "mi": "溫度", "mm": "測量中心溫度", "mf": "每批", "mp": "生產組長", "fix": "延長加熱至達標", "rec": "加熱紀錄表", "ver": "品保每日確認"}, {"pt": "金屬檢測（CCP2）", "hz": "金屬異物", "lim": "依設備規格", "mi": "金屬檢測", "mm": "每包通過檢測機", "mf": "每包", "mp": "包裝人員", "fix": "隔離異常品", "rec": "金屬檢測紀錄表", "ver": "品保每日確認"}], "tree": [{"q": "Q1 在此步驟中，能否透過先決條件計畫（例：GHPs）將重大危害管制在可接受的水準？", "yes": "不是CCP（以PRP管理）", "no": "下一題"}, {"q": "Q2 在此步驟是否存在針對已識別之危害的具體管制措施？", "yes": "下一題", "no": "不是CCP"}, {"q": "Q3 後續步驟能否防止或消除已識別的重大危害，或將其降低至可接受的水準？", "yes": "不是CCP（後續步驟應是CCP）", "no": "下一題"}, {"q": "Q4 此步驟能否專門防止或消除已識別的重大危害，或將其降低至可接受水準？", "yes": "是CCP", "no": "不是CCP"}]}, "flow": {"n": [{"id": "g1", "kind": "group", "x": 160, "y": 20, "w": 420, "h": 150, "label": "原料處理"}, {"id": "s1", "kind": "step", "x": 280, "y": 50, "w": 180, "no": "1-1", "name": "原料驗收", "note": "品溫≦-18℃", "type": ""}, {"id": "s2", "kind": "step", "x": 280, "y": 112, "w": 180, "no": "2-1", "name": "原料儲存", "note": "庫溫≦-18℃", "type": ""}, {"id": "s3", "kind": "step", "x": 280, "y": 174, "w": 180, "no": "3", "name": "解凍", "note": "", "type": ""}, {"id": "s4", "kind": "step", "x": 280, "y": 236, "w": 180, "no": "4", "name": "混合", "note": "", "type": ""}, {"id": "s5", "kind": "step", "x": 280, "y": 298, "w": 180, "no": "5", "name": "加熱", "note": "", "type": "ccp"}, {"id": "s6", "kind": "step", "x": 280, "y": 360, "w": 180, "no": "6", "name": "冷卻", "note": "", "type": ""}, {"id": "s7", "kind": "step", "x": 280, "y": 422, "w": 180, "no": "7", "name": "包裝", "note": "", "type": ""}, {"id": "s8", "kind": "step", "x": 280, "y": 484, "w": 180, "no": "8", "name": "金屬檢測", "note": "", "type": "ccp"}, {"id": "s9", "kind": "step", "x": 280, "y": 546, "w": 180, "no": "9", "name": "冷凍儲存", "note": "庫溫≦-18℃", "type": ""}, {"id": "t1", "kind": "text", "x": 480, "y": 298, "text": "CCP1　中心溫度≧75℃", "red": 1}, {"id": "t2", "kind": "text", "x": 480, "y": 484, "text": "CCP2　金屬異物檢測", "red": 1}], "e": [{"id": "e1", "from": "s1", "to": "s2"}, {"id": "e2", "from": "s2", "to": "s3"}, {"id": "e3", "from": "s3", "to": "s4"}, {"id": "e4", "from": "s4", "to": "s5"}, {"id": "e5", "from": "s5", "to": "s6"}, {"id": "e6", "from": "s6", "to": "s7"}, {"id": "e7", "from": "s7", "to": "s8"}, {"id": "e8", "from": "s8", "to": "s9"}], "seq": 100}};
 function demoPlan(){const d=JSON.parse(JSON.stringify(DEMO));d.bin=[];d.pages={};return d}
 let repaired=0;
-function migrate(){S.pages=S.pages||{};S.custom=S.custom||{};S.bin=(S.bin||[]).filter(x=>Date.now()-x.at<30*864e5);
+function migrate(){S.pages=S.pages||{};S.cols=S.cols||{};if(!S.f.hzStyle)S.f.hzStyle='code';(S.t.tree||[]).forEach(r=>{r.q=String(r.q||'').replace(/^\s*Q\d+\s*/i,'')});S.custom=S.custom||{};S.bin=(S.bin||[]).filter(x=>Date.now()-x.at<30*864e5);
  if(!S.flow)S.flow={n:[],e:[],seq:1};linkLegacy(S.t.ha,S.flow);
  if(!S.f.layoutV)Object.assign(S.f,{hs:'B',vpSplit:true,orient:'portrait',hdr:{tl:'',tc:'',tr:'',bl:'',bc:'',br:''},layoutV:1});
  const ha=S.t.ha;
@@ -424,7 +435,7 @@ S=load();const fresh=!S;if(!S)S=defaults();migrate();
 let saveT,hist=[],redoS=[],lastSnap=null;
 function save(){clearTimeout(saveT);saveT=setTimeout(commit,350)}
 function persist(cur){try{localStorage.setItem(pkey(IX.cur),cur);const it=IX.list.find(x=>x.id===IX.cur);if(it&&!it.custom)it.name=S.f.prod||'';localStorage.setItem(IDX,JSON.stringify(IX));storeOK=true;stat('已自動儲存 '+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}));refreshPlanSel()}catch(e){storeOK=false;stat('⚠ 瀏覽器不允許儲存，請記得按「下載備份」保存內容')}}
-function commit(){clearTimeout(saveT);const cur=JSON.stringify(S);if(cur===lastSnap)return;if(lastSnap!==null){hist.push(lastSnap);if(hist.length>80)hist.shift();redoS=[]}lastSnap=cur;persist(cur)}
+function commit(){clearTimeout(saveT);const cur=JSON.stringify(S);if(cur===lastSnap)return;if(lastSnap!==null){hist.push(lastSnap);if(hist.length>80)hist.shift();redoS=[]}lastSnap=cur;persist(cur);bgPages()}
 function undoStep(){commit();if(!hist.length){toast('沒有可以復原的動作');return}redoS.push(lastSnap);lastSnap=hist.pop();S=JSON.parse(lastSnap);persist(lastSnap);fsel=null;$('hs').value=S.f.hs||'B';applyPage();renderAll();toast('已復原上一步（Ctrl+Y 重做）')}
 function redoStep(){commit();if(!redoS.length){toast('沒有可以重做的動作');return}hist.push(lastSnap);lastSnap=redoS.pop();S=JSON.parse(lastSnap);persist(lastSnap);fsel=null;$('hs').value=S.f.hs||'B';applyPage();renderAll();toast('已重做')}
 function refreshPlanSel(){const s=$('planSel');if(!s)return;s.innerHTML=IX.list.map((p,i)=>`<option value="${esc(p.id)}" ${p.id===IX.cur?'selected':''}>${esc(p.name||'未命名產品 '+(i+1))}</option>`).join('')}
@@ -501,7 +512,7 @@ const roc=(d,full)=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');if(!m)retur
 const west=d=>(d||'').replace(/-/g,'.');
 function bind(){const f=S.f,v={...f,prodT:f.prod?'－'+f.prod:'',dateW:west(f.date),dateR:roc(f.date),dateRF:roc(f.date,1)};
  document.querySelectorAll('[data-b]').forEach(el=>{const k=el.dataset.b,x=v[k];el.textContent=x||(k==='co'?'（公司名稱）':k==='prod'?'（產品名稱）':k==='prodT'?'':'（未填）');el.classList.toggle('empty',!x)})}
-const pgSpan=id=>`<span data-pg="${id}">${esc(S.pages[id]||'')}</span>`;
+const pgSpan=id=>`<span data-pg="${id}">${esc((typeof pageCache!=='undefined'&&pageCache[id])||S.pages[id]||'')}</span>`;
 function head(id,title){
  if(S.f.hs==='B'){const T=`<td class="t" rowspan="2">HACCP計劃書<span data-b="prodT"></span><small>${esc(title)}</small></td>`;
   return S.f.vpSplit!==false
@@ -516,15 +527,38 @@ function thead(cols){
  return `<thead><tr>${r1}<th rowspan="2" class="noprint"></th></tr><tr>${r2}</tr></thead>`;
 }
 function tbl(tid,addLabel='＋ 新增一列'){
- const cols=COLS[tid],rows=S.t[tid];
+ const cols=getCols(tid),rows=S.t[tid]=S.t[tid]||[];const W=colWidths(tid,cols);
  const body=rows.map((r,i)=>`<tr data-t="${tid}" data-i="${i}">${cols.map(c=>{
+  if(c.auto)return `<td class="c"><b>Q${i+1}</b></td>`;
   if(tid==='ha'&&c.k==='step'){const L=haLabel(r),dupS=i>0&&L&&haLabel(rows[i-1])===L;return `<td class="${dupS?'dup':''}"><button type="button" class="stepbtn${/已刪除/.test(L)?' bad':''}" data-act="stepPick" title="點一下選擇流程圖步驟">${esc(L)||'（點此選擇步驟）'}</button></td>`}
   if(c.chk)return `<td class="c"><button type="button" class="chk" data-act="chk" data-k="${c.k}" aria-pressed="${!!r[c.k]}" aria-label="${esc(c.l)}">${r[c.k]?'✓':''}</button></td>`;
   const dup=c.grp&&i>0&&r[c.k]&&rows[i-1][c.k]===r[c.k];
   const cls=[c.c?'c':'',c.hd?'hd':'',dup?'dup':'',(tid==='ha'&&c.k==='sig'&&/^y/i.test(r.sig||''))?'sigY':''].join(' ');
   return `<td class="${cls}">${ce(c.k,r[c.k]||'')}</td>`}).join('')}<td class="ra noprint"><button type="button" data-act="up" title="上移" aria-label="上移">↑</button><button type="button" data-act="dn" title="下移" aria-label="下移">↓</button><button type="button" data-act="ins" title="在下方插入一列" aria-label="插入">＋</button><button type="button" data-act="del" title="刪除" aria-label="刪除">✕</button></td></tr>`).join('');
- return `<div class="scroll"><table class="grid g-${tid}" style="min-width:${MINW[tid]||0}px">${CW[tid]?`<colgroup>${CW[tid].map(w=>`<col style="width:${w}%">`).join('')}</colgroup>`:''}${thead(cols)}<tbody>${body||`<tr><td colspan="${cols.length+1}" class="c" style="color:var(--muted)">目前沒有資料</td></tr>`}</tbody></table></div><div class="tadd noprint"><button type="button" class="btn" data-act="add" data-t="${tid}">${addLabel}</button></div>`;
+ return `<div class="scroll"><table class="grid g-${tid}" style="min-width:${MINW[tid]||0}px">${W?`<colgroup>${W.map(w=>`<col style="width:${w}%">`).join('')}</colgroup>`:''}${thead(cols)}<tbody>${body||`<tr><td colspan="${cols.length+1}" class="c" style="color:var(--muted)">目前沒有資料</td></tr>`}</tbody></table></div><div class="tadd noprint"><button type="button" class="btn" data-act="add" data-t="${tid}">${addLabel}</button>${NOCOLSET.has(tid)?'':`<button type="button" class="btn" data-act="cols" data-t="${tid}">⚙ 欄位設定</button>`}</div>`;
 }
+function genRes(){S.t.res=stats().sig.map(h=>({step:haLabel(h),h:h.h,q1:h.q1,q2:h.q2,q3:h.q3,q4:h.q4,cls:h.cls}));return S.t.res}
+const TLABEL={rev:'修訂紀錄',team:'HACCP小組名單',product:'產品資訊表',monitor:'食品監測計畫表',ha:'危害分析表',prp:'作業前提方案管制表',ccp:'重要管制點計畫表',res:'本計畫判定結果'};
+function openCols(tid){S.cols=S.cols||{};let cols=S.cols[tid]?S.cols[tid]:getCols(tid).map((c,i)=>({...c,w:c.w||(CW[tid]||[])[i]||10}));
+ const commit2=()=>{S.cols[tid]=cols;save();reSec(ownerOf(tid))};
+ const draw=()=>{$('modal').innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-labelledby="cmT" style="max-width:900px"><h3 id="cmT">欄位設定：${esc(TLABEL[tid]||'表格')}</h3>
+ <p class="lead" style="margin:0 0 8px">可改欄位名稱、上層標題、類型、寬度，也能新增、刪除、調整順序。<b>上層標題</b>相同且相鄰的欄位，會合併成一個大標題（例如「年度檢驗排程」）。<b>相同內容合併</b>：上下兩格內容一樣時合併成一格。</p>
+ <div class="scroll" style="max-height:52vh"><table class="grid colset"><thead><tr><th>#</th><th>欄位名稱</th><th>上層標題</th><th>類型</th><th>相同內容合併</th><th>置中</th><th>寬度</th><th></th></tr></thead><tbody>${cols.map((c,i)=>`<tr data-ci="${i}"><td class="c">${i+1}</td><td><input class="ed" data-cf="l" value="${esc(c.l)}" maxlength="30" aria-label="欄位名稱"></td><td><input class="ed" data-cf="g" value="${esc(c.g||'')}" maxlength="30" placeholder="（無）" aria-label="上層標題"></td><td><select class="ed" data-cf="chk" ${c.k==='step'||c.auto?'disabled':''} aria-label="類型"><option value="">文字</option><option value="1" ${c.chk?'selected':''}>勾選 ✓</option></select></td><td class="c"><input type="checkbox" data-cf="grp" ${c.grp?'checked':''} aria-label="相同內容合併"></td><td class="c"><input type="checkbox" data-cf="c" ${c.c?'checked':''} aria-label="置中"></td><td><input class="ed" type="number" min="2" max="80" data-cf="w" value="${+c.w||10}" style="width:72px" aria-label="寬度"></td><td class="ra" style="background:none"><button type="button" data-cm="up" aria-label="上移">↑</button><button type="button" data-cm="dn" aria-label="下移">↓</button>${c.k==='step'?'':'<button type="button" data-cm="del" aria-label="刪除欄位">✕</button>'}</td></tr>`).join('')}</tbody></table></div>
+ <p class="hint">寬度是相對比例，例如 10 和 20 代表後者是前者的兩倍寬。</p>
+ <div class="row" style="justify-content:space-between"><span><button type="button" class="btn" data-cm="add">＋ 新增欄位</button> <button type="button" class="btn" data-cm="reset">還原預設欄位</button></span><button type="button" class="btn pri" id="cmDone">完成</button></div></div>`;
+  $('cmDone').onclick=()=>$('modal').hidden=true;
+  const box=$('modal').querySelector('.box');
+  box.addEventListener('input',e=>{const f=e.target.dataset.cf;if(!f||e.target.type==='checkbox'||e.target.tagName==='SELECT')return;const i=+e.target.closest('tr').dataset.ci;cols[i][f]=f==='w'?Math.max(2,Math.min(80,+e.target.value||10)):e.target.value.trim();if(f==='g'&&!cols[i].g)delete cols[i].g;commit2()});
+  box.addEventListener('change',e=>{const f=e.target.dataset.cf;if(!f)return;const i=+e.target.closest('tr').dataset.ci,c=cols[i];
+   if(f==='chk'){const on=e.target.value==='1';(S.t[tid]||[]).forEach(r=>{const v=r[c.k];r[c.k]=on?!!(v&&String(v).trim()&&v!=='false'):(v===true?'✓':v===false?'':v)});if(on)c.chk=1;else delete c.chk}
+   else if(f==='grp'||f==='c'){if(e.target.checked)c[f]=1;else delete c[f]}else return;commit2()});
+  box.addEventListener('click',e=>{const b=e.target.closest('[data-cm]');if(!b)return;const k=b.dataset.cm;const i=+(b.closest('tr')?.dataset.ci);
+   if(k==='add'){cols.push({k:'c_'+uid(),l:'新欄位',w:10});commit2();draw();const ins=$('modal').querySelectorAll('[data-cf=l]');const last=ins[ins.length-1];if(last){last.focus();last.select()}return}
+   if(k==='reset'){arm(b,()=>{delete S.cols[tid];cols=getCols(tid).map((c,j)=>({...c,w:(CW[tid]||[])[j]||10}));save();reSec(ownerOf(tid));draw();toast('已還原預設欄位（Ctrl+Z 可復原）')});return}
+   if(k==='up'&&i>0){[cols[i-1],cols[i]]=[cols[i],cols[i-1]]}else if(k==='dn'&&i<cols.length-1){[cols[i+1],cols[i]]=[cols[i],cols[i+1]]}
+   else if(k==='del'){arm(b,()=>{cols.splice(i,1);commit2();draw();toast('已刪除欄位（Ctrl+Z 可復原）')});return}else return;commit2();draw()})};
+ draw();$('modal').hidden=false}
+
 function tag(c){c=c||'';if(/^ccp/i.test(c))return'<span class="tag t-ccp">CCP</span>';if(/oprp/i.test(c))return'<span class="tag t-op">OPRP</span>';if(/^prp/i.test(c))return'<span class="tag t-prp">PRP</span>';return esc(c)}
 const stepName=s=>(s||'').replace(/^[\d\-\/]+\.?\s*/,'');
 function stats(){const ha=S.t.ha,sig=ha.filter(r=>/^y/i.test((r.sig||'').trim()));
@@ -533,8 +567,8 @@ function stats(){const ha=S.t.ha,sig=ha.filter(r=>/^y/i.test((r.sig||'').trim())
 function kpis(){const s=stats();return `<div class="kpi"><b>${s.steps}</b><span>危害分析加工步驟</span></div><div class="kpi"><b>${s.sig.length}</b><span>顯著性危害（Y）</span></div><div class="kpi ccp"><b>${s.ccp.length}</b><span>CCP：${esc(s.ccp.join('、')||'無')}</span></div><div class="kpi op"><b>${s.op.length}</b><span>OPRP：${esc(s.op.join('、')||'無')}</span></div>`}
 
 function treePrev(){
- const rows=S.t.tree,isNext=v=>/^\s*下一題\s*$/.test(v||''),rc=v=>/是\s*ccp/i.test(v||'')&&!/不是/.test(v||'')?'yes':'no';
- return rows.map((r,i)=>{const m=/^(Q\d+)\s*/i.exec(r.q||'');const badge=m?m[1].toUpperCase():'Q'+(i+1);const txt=m?r.q.slice(m[0].length):r.q;
+ const rows=S.t.tree,isNext=v=>!String(v||'').trim()||/^\s*下一題\s*$/.test(v||''),rc=v=>/是\s*ccp/i.test(v||'')&&!/不是/.test(v||'')?'yes':'no';
+ return rows.map((r,i)=>{const badge='Q'+(i+1);const txt=String(r.q||'').replace(/^\s*Q\d+\s*/i,'');
   const yN=isNext(r.yes),nN=isNext(r.no);let side,down='';
   if(yN&&!nN){side=`<div class="branch"><span>否</span></div><div class="res ${rc(r.no)}">${esc(r.no)}</div>`;down='是'}
   else if(nN&&!yN){side=`<div class="branch"><span>是</span></div><div class="res ${rc(r.yes)}">${esc(r.yes)}</div>`;down='否'}
@@ -663,7 +697,10 @@ function flowAdd(kind){const F=S.flow;const w=$('fwrap');
 // ===== HA <-> flow linkage =====
 const natKey=no=>String(no||'').split(/[^0-9]+/).filter(Boolean).map(x=>x.padStart(4,'0')).join('.');
 const flowSteps=()=>S.flow.n.filter(n=>n.kind==='step').sort((a,b)=>natKey(a.no)<natKey(b.no)?-1:natKey(a.no)>natKey(b.no)?1:0);
-const haBlankRows=id=>['B：','C：','P：'].map(h=>({steps:[id],sub:'',h}));
+const HZ={B:'生物性危害',C:'化學性危害',P:'物理性危害'};
+const hzPrefix=k=>S.f.hzStyle==='text'?`${k} ${HZ[k]}：`:`${k}：`;
+const haBlankRows=id=>['B','C','P'].map(k=>({steps:[id],sub:'',h:hzPrefix(k)}));
+function setHz(style){S.f.hzStyle=style;S.t.ha.forEach(r=>{r.h=String(r.h||'').replace(/^\s*([BCP])(?:\s*(?:生物性|化學性|物理性)危害)?\s*[：:]\s*/,(m,k)=>hzPrefix(k))});save();markHA();toast(style==='text'?'已改成「B 生物性危害：」寫法':'已改成「B：」代碼寫法')}
 function commonSuffix(a){if(!a.length)return'';let s=a[0];for(const x of a)while(s&&!x.endsWith(s))s=s.slice(1);return s}
 function haLabel(r){if(!r.steps||!r.steps.length)return r.stepText||r.step||'';const map=Object.fromEntries(S.flow.n.map(n=>[n.id,n]));
  const ns=r.steps.map(id=>map[id]);if(ns.some(x=>!x))return '（流程圖已刪除的步驟）'+(r.stepText?' '+r.stepText:'');
@@ -941,7 +978,7 @@ function confirmImport(sec,fname,res){
 }
 
 // ===== 使用說明（圖文卡片；每次更新功能時同步更新 GUIDE_VER、卡片與更新紀錄）=====
-const GUIDE_VER='v12 · 2026-12-02';
+const GUIDE_VER='v13 · 2026-12-02';
 const N=n=>`<span class="gx-n">${n}</span>`;
 const GB=(t,c='',n)=>`<span class="gx-bn">${n?N(n):''}<span class="gx-b ${c}">${t}</span></span>`;
 const GI=(t,hl,n)=>`${n?N(n):''}<span class="gx-in ${hl?'hl':''}">${t}</span>`;
@@ -966,7 +1003,7 @@ function guideHTML(){return `<div class="gview"><details open><summary>📖 HACC
  ${STEP(3,'版面設定',`<div class="gx-c"><div class="gx-t">表頭樣式</div><div class="gx-row">${N(1)}<span class="gx-tag dk">樣式 B</span><span class="gx-tag">樣式 A</span><span class="gx-s">☑ 版次、頁次分格</span></div><div class="gx-row">${N(2)}<span class="gx-tag dk">直式 A4</span><span class="gx-tag">橫式 A4</span></div><div class="gx-t">頁首／頁尾</div><div class="gx-row">${N(3)}${GI('左',0)}${GI('中',0)}${GI('{章節}',1)}</div><div class="gx-row"><span class="gx-tag">{頁碼}</span><span class="gx-tag">{總頁數}</span><span class="gx-tag">{公司}</span></div></div>`,
   `<p>按「版面設定」：選<b>表頭樣式</b>${N(1)}、版次頁次是否分格、<b>紙張方向</b>${N(2)}。</p><p><b>頁首／頁尾</b>${N(3)}上下各有左、中、右三格，留空就不印。先點格子，再點下方標籤插入自動欄位，例如「第 {頁碼} 頁／共 {總頁數} 頁」。</p>`)}
  ${STEP(4,'編輯表格',`<div class="gx-c"><table class="gx-tb"><tr><th>項目</th><th>內容</th><th></th></tr><tr><td>主要原料</td><td><span class="gx-in hl" style="display:block">原料A、原料B</span></td><td>${N(1)}</td></tr><tr><td>保存方式</td><td>冷凍</td><td><span class="gx-row">${N(2)}<span class="gx-b hl">↑↓＋✕</span></span></td></tr></table><div class="gx-row">${GB('＋ 新增一列','hl',3)}${GB('📥 從 Word／Excel 匯入','',4)}</div></div>`,
-  `<p>直接點儲存格${N(1)}就能打字，會自動儲存。</p><p>每列右邊${N(2)}：上移、下移、在下方插入、刪除（✕ 要按兩次）。</p><p>「＋ 新增一列」${N(3)}加在最後；「從 Word／Excel 匯入」${N(4)}把既有文件的表格讀進來。</p><p>同一個監測標的或加工步驟寫相同名稱，列印時會自動合併成一格。</p>`)}
+  `<p>直接點儲存格${N(1)}就能打字，會自動儲存。</p><p>每列右邊${N(2)}：上移、下移、在下方插入、刪除（✕ 要按兩次）。</p><p>「＋ 新增一列」${N(3)}加在最後；「從 Word／Excel 匯入」${N(4)}把既有文件的表格讀進來。</p><p><b>⚙ 欄位設定</b>：每個表格都能新增、刪除、改名、調整順序與寬度；可設定「上層標題」（例如把「半年」放進「年度檢驗排程」底下）、「勾選 ✓」類型，以及<b>相同內容合併</b>（上下內容一樣時合併成一格）。</p>`)}
  ${STEP(5,'加工流程圖',`<div class="gx-c"><div class="gx-row">${GB('＋ 新增步驟','dk hl',1)}${GB('＋ 新增虛線框')}<span class="gx-s">－ 100% ＋</span></div><div class="gx-col"><span class="gx-box hl">1-1 原料驗收<i class="pt"></i></span>${N(2)}<span class="gx-ar"></span><span class="gx-box">2-1 原料儲存</span><span class="gx-ar"></span><span class="gx-box ccp">5 加熱　CCP</span></div></div>`,
   `<p>按「＋ 新增步驟」${N(1)}出現一個框，<b>拖到想要的位置</b>，會自動對齊格線；危害分析會自動新增 B／C／P 三列，並依編號排序。</p><p><b>拉箭頭</b>${N(2)}：滑鼠移到框上，從藍色小圓點拖到另一個框。上下對齊時會畫直線。</p><p>點一下框可改編號、名稱、框內說明，或設成 CCP（紅框）、OPRP（橘框）。Ctrl＋滾輪縮放；選取後 Ctrl＋C／V 複製貼上，Delete 刪除。</p>`)}
  ${STEP(6,'危害分析與流程圖連動',`<div class="gx-c"><div class="gx-row">${GB('依流程圖編號排序','hl',2)}</div><table class="gx-tb"><tr><th>加工步驟</th><th>危害</th><th>顯著</th></tr><tr><td>${N(1)}<span class="gx-b hl" style="border-style:dashed">1-1.原料驗收</span></td><td>B：病原菌</td><td>N</td></tr><tr><td><span class="gx-s">1-1.原料驗收</span></td><td>C：無</td><td></td></tr><tr><td><span class="gx-b" style="border-style:dashed">5.加熱</span></td><td>B：病原菌</td><td style="color:#b42318;font-weight:700">Y</td></tr></table></div>`,
@@ -983,7 +1020,7 @@ function guideHTML(){return `<div class="gview"><details open><summary>📖 HACC
  <h4 class="gh">快捷鍵</h4>
  <table class="gkeys"><tr><td>Ctrl＋Z</td><td>復原上一步（表格、流程圖都可用）</td></tr><tr><td>Ctrl＋Y</td><td>重做</td></tr><tr><td>Ctrl＋C／Ctrl＋V</td><td>流程圖選取步驟後複製、貼上（連同危害分析內容）</td></tr><tr><td>Delete</td><td>刪除流程圖中選取的項目</td></tr><tr><td>Ctrl＋滾輪</td><td>縮放流程圖</td></tr><tr><td>Esc</td><td>關閉視窗</td></tr></table>
  <details style="margin-top:14px"><summary>更新紀錄</summary><ul style="font-size:14px">
-  <li><b>v12</b>：改為 Casevoras 工作台版面（左側選單、Logo）；使用說明改為圖文卡片；「匯出備份／匯入備份」改名為「下載備份／從備份還原」。</li>
+  <li><b>v13</b>：每個表格可用「⚙ 欄位設定」新增／刪除／改名欄位、設定上層標題與勾選欄、相同內容合併；判定樹自動編號、加上箭頭；本計畫判定結果可編輯、可加欄位；危害分析可選「B：」代碼或「B 生物性危害：」文字寫法；自訂章節可插入表格；表頭文字置中；畫面上的頁次自動帶入。</li><li><b>v12</b>：改為 Casevoras 工作台版面（左側選單、Logo）；使用說明改為圖文卡片；「匯出備份／匯入備份」改名為「下載備份／從備份還原」。</li>
   <li><b>v11</b>：新增「從範例開始」（虛構的範例產品）。</li>
   <li><b>v10</b>：移除內建範例資料，網頁版只剩空白範本。</li>
   <li><b>v9</b>：每一頁都有表頭、頁次逐頁計算；不再印出瀏覽器的日期與網址；頁首頁尾 6 格自訂。</li>
@@ -1021,12 +1058,12 @@ const R={
  monitor:()=>`<h2>食品監測計畫表</h2><div class="tadd noprint" style="margin:0 0 10px">${impBtn('monitor')}</div>${tbl('monitor')}<p class="hint noprint">同一個監測標的寫一樣的名稱，列印時會自動合併成同一格。點 ✓ 格子可切換。</p>`,
  flow:()=>flowSec(),
  tree:()=>`<h2>CCP判定樹</h2><div class="tree" id="treePrev">${treePrev()}</div>
-  <div class="noprint"><h3>編輯判定樹</h3><p class="lead">「答是／答否」填「下一題」代表往下接下一個問題，其他文字代表判定結果。</p>${tbl('tree','＋ 新增問題')}</div>
-  <h3>本計畫判定結果</h3><div id="treeRes">${treeResult()}</div>`,
- ha:()=>`<h2>危害分析表　<span data-b="prod"></span></h2><p class="lead">危害程度＝嚴重性＋可能性；B 生物性危害、C 化學性危害、P 物理性危害。</p><div class="tadd noprint" style="margin:0 0 10px"><button type="button" class="btn" data-act="haSort">依流程圖編號排序</button>${impBtn('ha')}<span class="stat" style="align-self:center">加工步驟欄連動流程圖：點步驟名稱可重新選擇</span></div>${tbl('ha')}<p class="hint noprint">同一個加工步驟寫一樣的名稱，列印時會自動合併成同一格。顯著性危害填 Y 會以紅字標示。</p>`,
+  <div class="noprint"><h3>編輯判定樹</h3><p class="lead">題號會依順序自動編號。「答是／答否」留空或填「下一題」代表往下接下一題，其他文字代表判定結果。</p>${tbl('tree','＋ 新增問題')}</div>
+  <h3>本計畫判定結果</h3><div class="tadd noprint" style="margin:0 0 8px"><button type="button" class="btn" data-act="resGen">從危害分析重新帶入</button><span class="stat" style="align-self:center">用危害分析中「顯著性危害＝Y」的列重新產生（Ctrl+Z 可復原）</span></div>${(S.t.res||genRes(),tbl('res'))}`,
+ ha:()=>`<h2>危害分析表　<span data-b="prod"></span></h2><p class="lead">危害程度＝嚴重性＋可能性；B 生物性危害、C 化學性危害、P 物理性危害。</p><div class="tadd noprint" style="margin:0 0 10px"><button type="button" class="btn" data-act="haSort">依流程圖編號排序</button><label class="stat" style="align-self:center">危害寫法 <select class="sel" data-hz><option value="code" ${S.f.hzStyle!=='text'?'selected':''}>代碼（B：）</option><option value="text" ${S.f.hzStyle==='text'?'selected':''}>文字（B 生物性危害：）</option></select></label>${impBtn('ha')}<span class="stat" style="align-self:center">加工步驟欄連動流程圖：點步驟名稱可重新選擇</span></div>${tbl('ha')}<p class="hint noprint">同一個加工步驟寫一樣的名稱，列印時會自動合併成同一格。顯著性危害填 Y 會以紅字標示。</p>`,
  prp:()=>`<h2>作業前提方案管制表</h2><div class="tadd noprint" style="margin:0 0 10px">${impBtn('prp')}</div>${tbl('prp')}<div class="note-row">備註：${ce('prpNote',S.f.prpNote,'data-f="prpNote"')}</div>`,
  ccp:()=>`<h2>重要管制點計畫表</h2><div class="tadd noprint" style="margin:0 0 10px">${impBtn('ccp')}</div>${tbl('ccp')}<div class="note-row">備註：${ce('ccpNote',S.f.ccpNote,'data-f="ccpNote"')}</div>`,
- custom:s=>`<h2>${esc(s.title)}</h2><div class="custom-body">${ce('body',(S.custom[s.id]||{}).body||'',`data-cust="${s.id}"`)}</div><p class="hint noprint">自訂章節：可直接輸入文字內容。</p>`
+ custom:s=>{const cu=S.custom[s.id]||(S.custom[s.id]={body:''});return `<h2>${esc(s.title)}</h2><div class="custom-body">${ce('body',cu.body||'',`data-cust="${s.id}"`)}</div>${cu.table?`<h3 class="noprint">表格</h3>${tbl('cx_'+s.id)}<div class="tadd noprint"><button type="button" class="btn" data-act="cxDel" data-id="${esc(s.id)}">移除表格</button></div>`:`<div class="tadd noprint"><button type="button" class="btn" data-act="cxAdd" data-id="${esc(s.id)}">＋ 插入表格</button></div>`}<p class="hint noprint">自訂章節：可輸入文字，也可以插入表格（欄位可用「⚙ 欄位設定」調整）。</p>`}
 };
 const allSecs=()=>[{id:'cover',title:'封面',on:true},{id:'toc',title:'目錄',on:true},...S.secs];
 function renderSec(s){const el=$('s-'+s.id);if(!el)return;el.innerHTML=(s.id==='cover'?'':head(s.id,s.title))+(s.custom?R.custom(s):R[s.id](s));if(s.id==='cover')document.querySelectorAll('[data-f]').forEach(i=>{if(i.tagName==='INPUT')i.value=S.f[i.dataset.f]||''});bind()}
@@ -1035,7 +1072,7 @@ function renderAll(){setTimeout(()=>{try{updBinCount()}catch(e){}},0);
  const list=allSecs();
  $('tabbar').innerHTML=list.filter(s=>s.on).map(s=>`<a href="#${esc(s.id)}" data-id="${esc(s.id)}"><span class="ic">${SICON[s.id]||'📄'}</span>${esc(s.title)}</a>`).join('');
  $('main').innerHTML=list.map(s=>`<section class="sec" id="s-${esc(s.id)}" hidden></section>`).join('')+'<section class="sec noprint" id="s-guide" hidden></section>';
- list.forEach(renderSec);$('s-guide').innerHTML=guideHTML();show();
+ list.forEach(renderSec);$('s-guide').innerHTML=guideHTML();show();bgPages();
 }
 function show(){const list=allSecs().filter(s=>s.on);let id=(location.hash||'#cover').slice(1);if(id!=='guide'&&!list.some(s=>s.id===id))id='cover';
  allSecs().forEach(s=>{const el=$('s-'+s.id);if(el)el.hidden=s.id!==id});const gs=$('s-guide');if(gs)gs.hidden=id!=='guide';
@@ -1075,10 +1112,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   if(act==='up'&&i>0){[rows[i-1],rows[i]]=[rows[i],rows[i-1]]}
   else if(act==='dn'&&i<rows.length-1){[rows[i+1],rows[i]]=[rows[i],rows[i+1]]}
   else if(act==='ins'){const nr={};if(tid==='ha'){nr.steps=(rows[i].steps||[]).slice();nr.sub=rows[i].sub||''}if(tid==='monitor'){nr.m=rows[i].m;nr.cat=rows[i].cat}rows.splice(i+1,0,nr)}
-  else if(act==='del'){arm(b,()=>{const [r]=rows.splice(i,1);const bid=binAdd({k:'row',tid,i,row:r});reSec(owner[tid]);save();toast('已刪除一列（可到「最近刪除」還原）',()=>{rows.splice(i,0,r);binDrop(bid);reSec(owner[tid]);save()})});return}
+  else if(act==='del'){arm(b,()=>{const [r]=rows.splice(i,1);const bid=binAdd({k:'row',tid,i,row:r});reSec(ownerOf(tid));save();toast('已刪除一列（可到「最近刪除」還原）',()=>{rows.splice(i,0,r);binDrop(bid);reSec(ownerOf(tid));save()})});return}
   else return;
-  reSec(owner[tid]);save();return}
- if(act==='add'){S.t[b.dataset.t].push({});reSec(owner[b.dataset.t]);save();const tb=$('s-'+owner[b.dataset.t]).querySelectorAll(`tr[data-t="${b.dataset.t}"]`);const last=tb[tb.length-1];if(last){const f=last.querySelector('.ce');if(f)f.focus()}return}
+  reSec(ownerOf(tid));save();return}
+ if(act==='add'){S.t[b.dataset.t].push({});reSec(ownerOf(b.dataset.t));save();const tb=$('s-'+ownerOf(b.dataset.t)).querySelectorAll(`tr[data-t="${b.dataset.t}"]`);const last=tb[tb.length-1];if(last){const f=last.querySelector('.ce');if(f)f.focus()}return}
  const li=b.closest('li[data-s]');
  if(li){const i=+li.dataset.s,secs=S.secs;
   if(act==='secOn'){secs[i].on=b.checked}
@@ -1099,12 +1136,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(act==='planDel')return delPlan(b);
  if(act==='fDel')return flowDelete();
  if(act==='haSort')return haSort();
+ if(act==='cols')return openCols(b.dataset.t);
+ if(act==='resGen'){arm(b,()=>{genRes();save();reSec('tree');toast('已從危害分析重新帶入（Ctrl+Z 可復原）')});return}
+ if(act==='cxAdd'){const id=b.dataset.id;const cu=S.custom[id]||(S.custom[id]={body:''});cu.table=true;S.t['cx_'+id]=S.t['cx_'+id]||[{},{},{}];save();reSec(id);return}
+ if(act==='cxDel'){const id=b.dataset.id;arm(b,()=>{S.custom[id].table=false;save();reSec(id);toast('已移除表格（Ctrl+Z 可復原）')});return}
  if(act==='fReset'){if(!S.flow.n.length){toast('流程圖已經是空白的');return}arm(b,()=>{S.t.ha.forEach(r=>{if(r.steps&&r.steps.length)r.stepText=haLabel(r)});binAdd({k:'flow',flow:JSON.parse(JSON.stringify(S.flow))});S.flow={n:[],e:[],seq:S.flow.seq};fsel=null;save();renderSec({id:'flow',title:''});markHA();toast('流程圖已清空（可到「最近刪除」還原）')});return}
  if(act==='layout')return openLayout();
  if(act==='backup')return backup();
  if(act==='import')return $('importFile').click();
  if(act==='reset'){arm(b,()=>{commit();const it=IX.list.find(x=>x.id===IX.cur)||{};const tr=getTrash();tr.unshift({id:'p'+uid(),name:(it.name||S.f.prod||'未命名產品')+'（清空前）',at:Date.now(),data:lastSnap});setTrash(tr);const keep={co:S.f.co,hs:S.f.hs,vpSplit:S.f.vpSplit,orient:S.f.orient,hdr:S.f.hdr};S=defaults();Object.assign(S.f,keep);save();renderAll();updBinCount();b.textContent='清空這本';b.classList.remove('arm');toast('已清空成空白範本；清空前的內容在「最近刪除」')});return}
 });
+document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[data-hz]'))setHz(e.target.value)});
 $('hs').addEventListener('change',e=>{S.f.hs=e.target.value;save();renderAll()});
 
 // layout settings + page css
@@ -1154,11 +1196,13 @@ function openExport(){const list=allSecs().filter(s=>s.on);
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('modal').hidden=true});
 addEventListener('keydown',e=>{if(e.key==='Escape')$('modal').hidden=true});
 function hfText(s,i,total,sec){const f=S.f;const val={頁碼:i,總頁數:total,章節:sec,公司:f.co,產品:f.prod,文件編號:f.no,版次:f.ver,制定日期:roc(f.date),制定單位:f.unit};return String(s||'').replace(/\{([^}]+)\}/g,(m,k)=>k in val?(val[k]??''):m)}
-function prepare(sel){
+let pageCache={},bgT=null;
+function bgPages(){clearTimeout(bgT);bgT=setTimeout(()=>{if(document.body.classList.contains('pm'))return;try{prepare(allSecs().filter(s=>s.on).map(s=>s.id),true)}catch(e){console.warn(e)}},1500)}
+function prepare(sel,measure){
  const land=S.f.orient==='landscape';applyPage();
  const order=allSecs().filter(s=>s.on&&sel.includes(s.id));
- const root=$('printRoot');root.innerHTML='';
- document.body.classList.add('pm');document.body.classList.toggle('por',!land);
+ const root=$('printRoot');root.innerHTML='';root.className=(land?'':'por')+(measure?' measure':'');
+ if(!measure)document.body.classList.add('pm');
  const pages=[],start={};
  const limitOf=pg=>{const r=pg.el.getBoundingClientRect();return r.bottom-parseFloat(getComputedStyle(pg.el).paddingBottom)};
  const newPage=s=>{const el=document.createElement('div');el.className='ppage'+(land?' land':'');el.innerHTML='<div class="phdr"><span></span><span></span><span></span></div><div class="pbody"></div><div class="pftr"><span></span><span></span><span></span></div>';root.appendChild(el);
@@ -1181,8 +1225,8 @@ function prepare(sel){
     return}
    if(cur.body.children.length>cur.base+1){part.remove();cur=newPage(s);cur.body.appendChild(part)}
    if(!fits(cur))shrink(cur,part)})});
- const total=pages.length;S.pages={};
- order.forEach(s=>S.pages[s.id]=`${start[s.id]}/${total}`);
+ const total=pages.length;const PG={};order.forEach(s=>PG[s.id]=`${start[s.id]}/${total}`);pageCache=PG;if(measure){document.querySelectorAll('main [data-pg]').forEach(el=>el.textContent=PG[el.dataset.pg]||'');root.innerHTML='';root.className='';return total}
+ S.pages=PG;
  const h=S.f.hdr||{};
  pages.forEach((pg,i)=>{pg.el.querySelectorAll('[data-pg]').forEach(x=>x.textContent=`${i+1}/${total}`);
   const hs=pg.el.querySelectorAll('.phdr span'),fs=pg.el.querySelectorAll('.pftr span');['tl','tc','tr'].forEach((k,j)=>hs[j].textContent=hfText(h[k],i+1,total,pg.sec.title));['bl','bc','br'].forEach((k,j)=>fs[j].textContent=hfText(h[k],i+1,total,pg.sec.title))});
@@ -1190,7 +1234,7 @@ function prepare(sel){
  document.querySelectorAll('main [data-pg]').forEach(el=>el.textContent=S.pages[el.dataset.pg]||'');
  bind();save();return total;
 }
-function unprep(){document.body.classList.remove('pm','por');const r=$('printRoot');if(r)r.innerHTML=''}
+function unprep(){document.body.classList.remove('pm','por');const r=$('printRoot');if(r){r.innerHTML='';r.className=''}bgPages()}
 addEventListener('beforeprint',()=>{if(!document.body.classList.contains('pm'))prepare(allSecs().filter(s=>s.on).map(s=>s.id))});
 addEventListener('afterprint',unprep);
 
