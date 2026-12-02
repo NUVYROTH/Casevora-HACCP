@@ -294,6 +294,7 @@ main{padding-block:10px 40px}
 .gview summary::-webkit-details-marker{display:none}
 .gview summary::before{content:'▸';color:var(--gold)}
 .gview details[open]>summary::before{content:'▾'}
+.secg{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
 .gh{margin:14px 0 4px;font-size:15px;border-left:3px solid var(--gold);padding-left:6px}
 .gsafe ul{margin:6px 0;padding-left:20px;font-size:14px}.gsafe li{margin:3px 0}.gsafe p{font-size:14px;margin:6px 0}
 .mg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
@@ -996,7 +997,7 @@ function confirmImport(sec,fname,res){
 }
 
 // ===== 使用說明（圖文卡片；每次更新功能時同步更新 GUIDE_VER、卡片與更新紀錄）=====
-const GUIDE_VER='v14 · 2026-12-02';
+const GUIDE_VER='v15 · 2026-12-02';
 const N=n=>`<span class="gx-n">${n}</span>`;
 const GB=(t,c='',n)=>`<span class="gx-bn">${n?N(n):''}<span class="gx-b ${c}">${t}</span></span>`;
 const GI=(t,hl,n)=>`${n?N(n):''}<span class="gx-in ${hl?'hl':''}">${t}</span>`;
@@ -1034,11 +1035,15 @@ function guideHTML(){return `<div class="gview"><details open><summary>📖 HACC
   `<p>刪除的計畫書、表格列、流程圖步驟、箭頭、章節會保留 <b>30 天</b>，到「最近刪除」按「還原」${N(1)}放回原位。</p><p>「永久刪除」${N(2)}按兩次才會真的刪掉，之後就救不回來了。剛刪除時按畫面下方的「復原」或 Ctrl＋Z 也能馬上救回。</p>`)}
  ${STEP(10,'備份與還原',`<div class="gx-c"><div class="gx-row">${GB('下載備份','hl',1)}${GB('從備份還原','',2)}</div><div class="gx-s">HACCP計劃書備份-範例產品-20261202.json</div></div>`,
   `<p>「下載備份」${N(1)}把目前這本存成備份檔，請<b>存到雲端硬碟或寄到自己信箱</b>（不要只存在同一台電腦）。</p><p>「從備份還原」${N(2)}會把備份匯入成<b>新的一本</b>，不會蓋掉目前的內容。換電腦或換網址時，也是用這個方法把資料搬過去。</p>`)}
+ ${STEP(11,'目錄與章節',`<div class="gx-c"><div class="gx-row"><span class="gx-s">☑</span>${GI('HACCP小組名單',1,1)}<span class="gx-b">↑↓</span></div><div class="gx-row"><span class="gx-s">☐</span>${GI('產品資訊表')}<span class="gx-b">↑↓</span></div><div class="gx-row">${GB('＋ 新增章節','hl',2)}</div><div class="gx-row">${GB('＋ 插入表格','',3)}</div></div>`,
+  `<p>勾選${N(1)}代表納入本書；名稱可以直接改，↑↓ 調整順序。</p><p>「＋ 新增章節」${N(2)}建立自訂章節，可輸入文字，也可「＋ 插入表格」${N(3)}。</p><p>目錄的頁碼會在匯出時依實際頁數自動填入。</p>`)}
+ ${STEP(12,'CCP 判定樹',`<div class="gx-c"><div class="gx-row"><span class="gx-tag dk">Q1</span>${GI('能否透過 GHPs 管制？')}<span class="gx-s">是 →</span><span class="gx-tag">不是CCP</span></div><div class="gx-row" style="justify-content:center">${N(1)}<span class="gx-s">否 ↓</span></div><div class="gx-row"><span class="gx-tag dk">Q2</span>${GI('具體管制措施？',1)}</div><div class="gx-row">${GB('↑','hl',2)}${GB('＋ 新增問題')}${GB('從危害分析重新帶入','',3)}</div></div>`,
+  `<p>題號依順序<b>自動編號</b>，用 ↑↓${N(2)}調整順序會自動重排，問題之間會自動接上箭頭${N(1)}。</p><p>「答是／答否」留空或填「下一題」代表往下接下一題，其他文字代表判定結果。</p><p>下方「本計畫判定結果」可直接編輯、加欄位；按「從危害分析重新帶入」${N(3)}會用顯著性危害＝Y 的列重新產生。</p>`)}
  </div>
  <h4 class="gh">快捷鍵</h4>
  <table class="gkeys"><tr><td>Ctrl＋Z</td><td>復原上一步（表格、流程圖都可用）</td></tr><tr><td>Ctrl＋Y</td><td>重做</td></tr><tr><td>Ctrl＋C／Ctrl＋V</td><td>流程圖選取步驟後複製、貼上（連同危害分析內容）</td></tr><tr><td>Delete</td><td>刪除流程圖中選取的項目</td></tr><tr><td>Ctrl＋滾輪</td><td>縮放流程圖</td></tr><tr><td>Esc</td><td>關閉視窗</td></tr></table>
  <details style="margin-top:14px"><summary>更新紀錄</summary><ul style="font-size:14px">
-  <li><b>v14</b>：流程圖連點兩下直接改文字；拉箭頭拖到附近自動接上；虛線箭頭切換；A－／A＋ 調整字體；新虛線框預設不顯示標題。</li><li><b>v13</b>：每個表格可用「⚙ 欄位設定」新增／刪除／改名欄位、設定上層標題與勾選欄、相同內容合併；判定樹自動編號、加上箭頭；本計畫判定結果可編輯、可加欄位；危害分析可選「B：」代碼或「B 生物性危害：」文字寫法；自訂章節可插入表格；表頭文字置中；畫面上的頁次自動帶入。</li><li><b>v12</b>：改為 Casevoras 工作台版面（左側選單、Logo）；使用說明改為圖文卡片；「匯出備份／匯入備份」改名為「下載備份／從備份還原」。</li>
+  <li><b>v15</b>：每一頁下方新增該頁的圖文使用說明（可展開／收合，會記住狀態）；使用說明新增「目錄與章節」「CCP 判定樹」。</li><li><b>v14</b>：流程圖連點兩下直接改文字；拉箭頭拖到附近自動接上；虛線箭頭切換；A－／A＋ 調整字體；新虛線框預設不顯示標題。</li><li><b>v13</b>：每個表格可用「⚙ 欄位設定」新增／刪除／改名欄位、設定上層標題與勾選欄、相同內容合併；判定樹自動編號、加上箭頭；本計畫判定結果可編輯、可加欄位；危害分析可選「B：」代碼或「B 生物性危害：」文字寫法；自訂章節可插入表格；表頭文字置中；畫面上的頁次自動帶入。</li><li><b>v12</b>：改為 Casevoras 工作台版面（左側選單、Logo）；使用說明改為圖文卡片；「匯出備份／匯入備份」改名為「下載備份／從備份還原」。</li>
   <li><b>v11</b>：新增「從範例開始」（虛構的範例產品）。</li>
   <li><b>v10</b>：移除內建範例資料，網頁版只剩空白範本。</li>
   <li><b>v9</b>：每一頁都有表頭、頁次逐頁計算；不再印出瀏覽器的日期與網址；頁首頁尾 6 格自訂。</li>
@@ -1052,6 +1057,14 @@ function guideHTML(){return `<div class="gview"><details open><summary>📖 HACC
   <li><b>v1</b>：表格編輯、本機儲存、備份、挑頁匯出。</li></ul></details>
  </details></div>`}
 function openGuide(){location.hash='guide'}
+let GCARDS=null;
+const SECG={cover:['封面與基本資料','版面設定','匯出 PDF／Word'],toc:['目錄與章節','匯出 PDF／Word'],team:['編輯表格','從 Word／Excel 匯入'],product:['編輯表格','從 Word／Excel 匯入'],monitor:['編輯表格','從 Word／Excel 匯入'],flow:['加工流程圖','從 Word／Excel 匯入'],tree:['CCP 判定樹','編輯表格'],ha:['危害分析與流程圖連動','編輯表格','從 Word／Excel 匯入'],prp:['編輯表格','從 Word／Excel 匯入'],ccp:['編輯表格','從 Word／Excel 匯入'],custom:['目錄與章節','編輯表格']};
+function secGuide(s){if(!GCARDS){GCARDS={};const d=document.createElement('div');d.innerHTML=guideHTML();d.querySelectorAll('.mg-step').forEach(c=>{const h=c.querySelector('.mg-h');const k=h.textContent.replace(/^\d+/,'').trim();GCARDS[k]=c.outerHTML})}
+ const keys=SECG[s.custom?'custom':s.id]||[];if(!keys.length)return '';let n=0;
+ const cards=keys.map(k=>GCARDS[k]?GCARDS[k].replace(/<span class="no">\d+<\/span>/,()=>`<span class="no">${++n}</span>`):'').join('');
+ let open=false;try{open=localStorage.getItem('haccp-gopen-'+(s.custom?'custom':s.id))==='1'}catch(e){}
+ return `<div class="gview secg noprint"><details data-gsec="${esc(s.custom?'custom':s.id)}" ${open?'open':''}><summary>📖 ${esc(s.title)}使用說明<span class="stat">（點這裡展開／收合）</span></summary><div class="mg-grid">${cards}</div><p class="hint">完整說明請看左側選單最下方的「使用說明」。</p></details></div>`}
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.gsec){try{localStorage.setItem('haccp-gopen-'+d.dataset.gsec,d.open?'1':'0')}catch(err){}}},true);
 
 const R={
  cover:()=>`<div class="cover"><div class="plate">
@@ -1084,7 +1097,7 @@ const R={
  custom:s=>{const cu=S.custom[s.id]||(S.custom[s.id]={body:''});return `<h2>${esc(s.title)}</h2><div class="custom-body">${ce('body',cu.body||'',`data-cust="${s.id}"`)}</div>${cu.table?`<h3 class="noprint">表格</h3>${tbl('cx_'+s.id)}<div class="tadd noprint"><button type="button" class="btn" data-act="cxDel" data-id="${esc(s.id)}">移除表格</button></div>`:`<div class="tadd noprint"><button type="button" class="btn" data-act="cxAdd" data-id="${esc(s.id)}">＋ 插入表格</button></div>`}<p class="hint noprint">自訂章節：可輸入文字，也可以插入表格（欄位可用「⚙ 欄位設定」調整）。</p>`}
 };
 const allSecs=()=>[{id:'cover',title:'封面',on:true},{id:'toc',title:'目錄',on:true},...S.secs];
-function renderSec(s){const el=$('s-'+s.id);if(!el)return;el.innerHTML=(s.id==='cover'?'':head(s.id,s.title))+(s.custom?R.custom(s):R[s.id](s));if(s.id==='cover')document.querySelectorAll('[data-f]').forEach(i=>{if(i.tagName==='INPUT')i.value=S.f[i.dataset.f]||''});bind()}
+function renderSec(s){const el=$('s-'+s.id);if(!el)return;el.innerHTML=(s.id==='cover'?'':head(s.id,s.title))+(s.custom?R.custom(s):R[s.id](s))+secGuide(s);if(s.id==='cover')document.querySelectorAll('[data-f]').forEach(i=>{if(i.tagName==='INPUT')i.value=S.f[i.dataset.f]||''});bind()}
 const SICON={cover:'📘',toc:'📑',team:'👥',product:'📦',monitor:'🔬',flow:'🔀',tree:'🌳',ha:'⚠️',prp:'🧼',ccp:'🎯'};
 function renderAll(){setTimeout(()=>{try{updBinCount()}catch(e){}},0);
  const list=allSecs();
