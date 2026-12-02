@@ -1011,7 +1011,7 @@ async function handleImport(file){const sec=impSec;if(!file||!sec)return;
   confirmImport(sec,file.name,res)}catch(err){console.error(err);toast('匯入時發生錯誤：'+(err&&err.message||err))}}
 function confirmImport(sec,fname,res){
  let body='';
- if(sec==='flow'){const F=res.flow;body=`<p>找到 <b>${F.n.filter(n=>n.kind==='step').length}</b> 個步驟框、<b>${F.n.filter(n=>n.kind==='text').length}</b> 段文字、<b>${F.e.length}</b> 條箭頭。</p><label class="opts" style="display:flex;gap:6px;margin:6px 0"><input type="checkbox" id="impArr" checked> 依編號自動排列（1-1、1-2…第一行，2-1…第二行，單一編號排中間往下）</label><label class="opts" style="display:flex;gap:6px;margin:6px 0"><input type="checkbox" id="impCon" ${F.e.length?'':'checked'}> 依編號自動連線${F.e.length?'（會取代讀到的箭頭）':'（檔案裡沒有讀到箭頭）'}</label><p class="warn">位置和箭頭是程式判讀的，匯入後請對照原檔檢查，可以再拖曳調整。危害分析會依編號自動重新連結。</p>`}
+ if(sec==='flow'){const F=res.flow;body=`<p>找到 <b>${F.n.filter(n=>n.kind==='step').length}</b> 個步驟框、<b>${F.n.filter(n=>n.kind==='text').length}</b> 段文字、<b>${F.e.length}</b> 條箭頭。</p><label class="opts" style="display:flex;gap:6px;margin:6px 0"><input type="checkbox" id="impArr" checked> 依編號自動排列（1-1、1-2…第一行，2-1…第二行，單一編號排中間往下）</label><label class="opts" style="display:flex;gap:6px;margin:6px 0"><input type="checkbox" id="impCon" ${F.e.length?'':'checked'}> 依編號自動連線${F.e.length?'（會取代讀到的箭頭）':'（檔案裡沒有讀到箭頭）'}</label><label class="opts" style="display:flex;gap:6px;margin:6px 0"><input type="checkbox" id="impHa" checked> 為還沒有危害分析的步驟，自動新增 B／C／P 三列</label><p class="warn">位置和箭頭是程式判讀的，匯入後請對照原檔檢查，可以再拖曳調整。危害分析會依編號自動重新連結。</p>`}
  else{const cols=COLS[sec].filter(c=>!c.chk).slice(0,3);body=`<p>找到 <b>${res.rows.length}</b> 列資料。前幾列：</p><div class="scroll" style="max-height:200px"><table class="grid"><thead><tr>${cols.map(c=>`<th>${esc(c.l)}</th>`).join('')}</tr></thead><tbody>${res.rows.slice(0,4).map(r=>`<tr>${cols.map(c=>`<td class="pl" style="white-space:pre-line">${esc((r[c.k]||'').slice(0,60))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
   ${sec==='ha'?'<label class="opts" style="margin-top:10px;display:flex;gap:6px"><input type="checkbox" id="impAddSteps" checked> 流程圖沒有的編號，自動新增到流程圖</label>':''}
   ${sec==='team'?'<p class="warn">小組名單含有同事的姓名與經歷，只會存在這台電腦的瀏覽器裡。分享備份檔或畫面時請注意。</p>':''}`}
@@ -1019,7 +1019,7 @@ function confirmImport(sec,fname,res){
  <div class="row"><button type="button" class="btn" id="imCancel">取消</button>${sec!=='flow'?'<button type="button" class="btn" id="imAppend">加在現有資料後面</button>':''}<button type="button" class="btn pri" id="imReplace">取代現有資料</button></div><p class="hint">匯入後如果不滿意，按 Ctrl+Z 可以復原。</p></div>`;
  $('modal').hidden=false;$('imCancel').onclick=()=>$('modal').hidden=true;
  const apply=append=>{commit();
-  if(sec==='flow'){const old=Object.fromEntries(S.flow.n.map(n=>[n.id,n.no]));const F=res.flow;S.t.ha.forEach(r=>{if(!r.steps||!r.steps.length)return;const ids=r.steps.map(id=>F.n.find(n=>n.kind==='step'&&n.no===old[id])).filter(Boolean).map(n=>n.id);if(ids.length===r.steps.length)r.steps=ids;else{r.stepText=r.stepText||haLabel(r);r.steps=[]}});const ar=$('impArr')&&$('impArr').checked,cn=$('impCon')&&$('impCon').checked;if(ar||cn)autoArrange(F,cn);S.flow=F;fsel=null;linkLegacy(S.t.ha,S.flow);sortHA()}
+  if(sec==='flow'){const old=Object.fromEntries(S.flow.n.map(n=>[n.id,n.no]));const F=res.flow;S.t.ha.forEach(r=>{if(!r.steps||!r.steps.length)return;const ids=r.steps.map(id=>F.n.find(n=>n.kind==='step'&&n.no===old[id])).filter(Boolean).map(n=>n.id);if(ids.length===r.steps.length)r.steps=ids;else{r.stepText=r.stepText||haLabel(r);r.steps=[]}});const ar=$('impArr')&&$('impArr').checked,cn=$('impCon')&&$('impCon').checked;if(ar||cn)autoArrange(F,cn);S.flow=F;fsel=null;linkLegacy(S.t.ha,S.flow);if($('impHa')&&$('impHa').checked){const has=new Set(S.t.ha.flatMap(r=>r.steps||[]));let add=0;F.n.filter(n=>n.kind==='step').forEach(n=>{if(!has.has(n.id)){S.t.ha.push(...haBlankRows(n.id));add++}});res.haAdded=add}sortHA()}
   else{const rows=res.rows.map(r=>({...r}));
    if(sec==='ha'){const addSteps=$('impAddSteps')&&$('impAddSteps').checked;rows.forEach(r=>{r.stepText=r.step});
     if(addSteps){const have=new Set(S.flow.n.filter(n=>n.kind==='step').map(n=>n.no));const need=[];rows.forEach(r=>{const m=/^([\d\-\/]+)\.?\s*(.*)$/.exec(r.step||'');if(!m)return;const nos=m[1].split('/');const nm=(m[2]||'').replace(/[（(][^）)]*[）)]\s*$/,'').trim();nos.forEach(no=>{if(no&&!have.has(no)){have.add(no);need.push([no,nos.length>1?nm.split(/[\/／-]/).pop()||nm:nm])}})});
@@ -1027,12 +1027,12 @@ function confirmImport(sec,fname,res){
     rows.forEach(r=>{delete r.steps});linkLegacy(rows,S.flow)}
    S.t[sec]=append?S.t[sec].concat(rows):rows;if(sec==='ha')sortHA();
    if(res.note&&(sec==='prp'||sec==='ccp'))S.f[sec+'Note']=res.note}
-  $('modal').hidden=true;save();commit();renderAll();toast(`已匯入「${IMPORTABLE[sec]}」${sec==='flow'?'':res.rows.length+' 列'}（Ctrl+Z 可復原）`)};
+  $('modal').hidden=true;save();commit();renderAll();toast(`已匯入「${IMPORTABLE[sec]}」${sec==='flow'?(res.haAdded?`，危害分析新增了 ${res.haAdded} 個步驟的 B／C／P 列`:''):res.rows.length+' 列'}（Ctrl+Z 可復原）`)};
  $('imReplace').onclick=()=>apply(false);if($('imAppend'))$('imAppend').onclick=()=>apply(true);
 }
 
 // ===== 使用說明（圖文卡片；每次更新功能時同步更新 GUIDE_VER、卡片與更新紀錄）=====
-const GUIDE_VER='v17 · 2026-12-02';
+const GUIDE_VER='v18 · 2026-12-02';
 const N=n=>`<span class="gx-n">${n}</span>`;
 const GB=(t,c='',n)=>`<span class="gx-bn">${n?N(n):''}<span class="gx-b ${c}">${t}</span></span>`;
 const GI=(t,hl,n)=>`${n?N(n):''}<span class="gx-in ${hl?'hl':''}">${t}</span>`;
@@ -1063,7 +1063,7 @@ function guideHTML(){return `<div class="gview"><details open><summary>📖 HACC
  ${STEP(6,'危害分析與流程圖連動',`<div class="gx-c"><div class="gx-row">${GB('依流程圖編號排序','hl',2)}</div><table class="gx-tb"><tr><th>加工步驟</th><th>危害</th><th>顯著</th></tr><tr><td>${N(1)}<span class="gx-b hl" style="border-style:dashed">1-1.原料驗收</span></td><td>B：病原菌</td><td>N</td></tr><tr><td><span class="gx-s">1-1.原料驗收</span></td><td>C：無</td><td></td></tr><tr><td><span class="gx-b" style="border-style:dashed">5.加熱</span></td><td>B：病原菌</td><td style="color:#b42318;font-weight:700">Y</td></tr></table></div>`,
   `<p>「加工步驟」${N(1)}直接連到流程圖：流程圖改編號或名稱，危害分析<b>自動跟著改</b>。點一下可重新選擇步驟（可複選），也可加補充說明。</p><p>「依流程圖編號排序」${N(2)}依 1-1～1-99、2-1～2-99… 排好。流程圖刪掉的步驟會以紅字提醒。</p>`)}
  ${STEP(7,'從 Word／Excel 匯入',`<div class="gx-c"><div class="gx-dash">📥 從 Word／Excel 匯入</div><table class="gx-tb"><tr><th>加工步驟</th><th>危害</th></tr><tr><td>1-1.原料驗收</td><td>B：病原菌</td></tr><tr><td>5.加熱</td><td>B：病原菌</td></tr></table>${N(1)}<div class="gx-row"><span class="gx-s">☑ 流程圖沒有的編號，自動新增</span></div><div class="gx-row">${GB('加在後面')}${GB('取代現有資料','dk hl',2)}</div></div>`,
-  `<p>到要匯入的分頁按「📥 從 Word／Excel 匯入」，先<b>預覽</b>${N(1)}讀到的資料，再選「加在後面」或「取代」${N(2)}。</p><ul><li>只支援 <b>.docx／.xlsx</b>；舊版 .doc／.xls 請先「另存新檔」。</li><li>表格要有表頭，例如：姓名／職稱、監測標的／監測項目、加工步驟、管制界線／矯正措施。</li><li>流程圖是自動判讀位置與箭頭，匯入後請對照原檔調整。</li></ul>`)}
+  `<p>到要匯入的分頁按「📥 從 Word／Excel 匯入」，先<b>預覽</b>${N(1)}讀到的資料，再選「加在後面」或「取代」${N(2)}。</p><ul><li>只支援 <b>.docx／.xlsx</b>；舊版 .doc／.xls 請先「另存新檔」。</li><li>表格要有表頭，例如：姓名／職稱、監測標的／監測項目、加工步驟、管制界線／矯正措施。</li><li>流程圖是自動判讀位置與箭頭，匯入後請對照原檔調整；匯入流程圖時可勾選「自動排列」「自動連線」，以及為還沒有危害分析的步驟<b>自動新增 B／C／P 三列</b>。</li></ul>`)}
  ${STEP(8,'匯出 PDF／Word',`<div class="gx-c"><div class="gx-t">匯出／列印</div><div class="gx-row">${N(1)}<span class="gx-tag hl">☑ 封面</span><span class="gx-tag">☑ 目錄</span><span class="gx-tag">☐ 小組名單</span><span class="gx-tag">☑ 危害分析</span></div><div class="gx-row">${GB('匯出 Word','',2)}${GB('匯出 PDF／列印','dk hl',3)}</div></div>`,
   `<p>按「匯出／列印」，勾選要的頁面${N(1)}：整本或只選幾頁都可以。</p><p><b>Word</b>${N(2)}：下載 .doc，用 Microsoft Word 開啟；開啟後按 Ctrl＋A、F9 更新目錄頁碼。</p><p><b>PDF</b>${N(3)}：在列印視窗選「另存為 PDF」。每一頁都有表頭，頁次逐頁計算；列印視窗的「邊界」請保持「預設」。</p>`)}
  ${STEP(9,'最近刪除（刪錯可還原）',`<div class="gx-c"><div class="gx-t">計畫書</div><div class="gx-row"><span class="gx-in">範例產品B　12/2 10:30</span>${GB('還原','dk hl',1)}${GB('永久刪除','rd',2)}</div><div class="gx-t">這本計畫書裡刪除的資料</div><div class="gx-row"><span class="gx-in">危害分析表：5.加熱</span>${GB('還原','dk')}</div></div>`,
@@ -1078,7 +1078,7 @@ function guideHTML(){return `<div class="gview"><details open><summary>📖 HACC
  <h4 class="gh">快捷鍵</h4>
  <table class="gkeys"><tr><td>Ctrl＋Z</td><td>復原上一步（表格、流程圖都可用）</td></tr><tr><td>Ctrl＋Y</td><td>重做</td></tr><tr><td>Ctrl＋C／Ctrl＋V</td><td>流程圖選取步驟後複製、貼上（連同危害分析內容）</td></tr><tr><td>Delete</td><td>刪除流程圖中選取的項目</td></tr><tr><td>Ctrl＋滾輪</td><td>縮放流程圖</td></tr><tr><td>Esc</td><td>關閉視窗</td></tr></table>
  <details style="margin-top:14px"><summary>更新紀錄</summary><ul style="font-size:14px">
-  <li><b>v17</b>：流程圖「依編號自動排列」（匯入時也可自動排列、自動連線）；「清空這本」「清空流程圖」改為有「取消」的確認視窗；最近刪除可全部永久刪除；自訂章節每一段的上移、下移、刪除按鈕加大。</li><li><b>v16</b>：合併儲存格改為真正合併成一格並置中；沒選取時 A－／A＋ 會調整流程圖全部文字；自訂章節的文字與表格可交錯排列；欄位設定改為右側面板並標亮正在改的欄位；判定樹每一題之間都有連線與箭頭。</li><li><b>v15</b>：每一頁下方新增該頁的圖文使用說明（可展開／收合，會記住狀態）；使用說明新增「目錄與章節」「CCP 判定樹」。</li><li><b>v14</b>：流程圖連點兩下直接改文字；拉箭頭拖到附近自動接上；虛線箭頭切換；A－／A＋ 調整字體；新虛線框預設不顯示標題。</li><li><b>v13</b>：每個表格可用「⚙ 欄位設定」新增／刪除／改名欄位、設定上層標題與勾選欄、相同內容合併；判定樹自動編號、加上箭頭；本計畫判定結果可編輯、可加欄位；危害分析可選「B：」代碼或「B 生物性危害：」文字寫法；自訂章節可插入表格；表頭文字置中；畫面上的頁次自動帶入。</li><li><b>v12</b>：改為 Casevoras 工作台版面（左側選單、Logo）；使用說明改為圖文卡片；「匯出備份／匯入備份」改名為「下載備份／從備份還原」。</li>
+  <li><b>v18</b>：匯入流程圖時，可自動為還沒有危害分析的步驟新增 B／C／P 三列。</li><li><b>v17</b>：流程圖「依編號自動排列」（匯入時也可自動排列、自動連線）；「清空這本」「清空流程圖」改為有「取消」的確認視窗；最近刪除可全部永久刪除；自訂章節每一段的上移、下移、刪除按鈕加大。</li><li><b>v16</b>：合併儲存格改為真正合併成一格並置中；沒選取時 A－／A＋ 會調整流程圖全部文字；自訂章節的文字與表格可交錯排列；欄位設定改為右側面板並標亮正在改的欄位；判定樹每一題之間都有連線與箭頭。</li><li><b>v15</b>：每一頁下方新增該頁的圖文使用說明（可展開／收合，會記住狀態）；使用說明新增「目錄與章節」「CCP 判定樹」。</li><li><b>v14</b>：流程圖連點兩下直接改文字；拉箭頭拖到附近自動接上；虛線箭頭切換；A－／A＋ 調整字體；新虛線框預設不顯示標題。</li><li><b>v13</b>：每個表格可用「⚙ 欄位設定」新增／刪除／改名欄位、設定上層標題與勾選欄、相同內容合併；判定樹自動編號、加上箭頭；本計畫判定結果可編輯、可加欄位；危害分析可選「B：」代碼或「B 生物性危害：」文字寫法；自訂章節可插入表格；表頭文字置中；畫面上的頁次自動帶入。</li><li><b>v12</b>：改為 Casevoras 工作台版面（左側選單、Logo）；使用說明改為圖文卡片；「匯出備份／匯入備份」改名為「下載備份／從備份還原」。</li>
   <li><b>v11</b>：新增「從範例開始」（虛構的範例產品）。</li>
   <li><b>v10</b>：移除內建範例資料，網頁版只剩空白範本。</li>
   <li><b>v9</b>：每一頁都有表頭、頁次逐頁計算；不再印出瀏覽器的日期與網址；頁首頁尾 6 格自訂。</li>
