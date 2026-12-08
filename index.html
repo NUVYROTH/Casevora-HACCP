@@ -639,7 +639,7 @@ function flowH(F){return Math.max(600,...F.n.map(n=>{const b=nodeBox(n);return b
 function flowW(F){return Math.max(720,...F.n.map(n=>{const b=nodeBox(n);return b.x+b.w+30}))}
 let fz=1;
 function flowSVG(F,sel,forExport){
- const H=flowH(F),W=flowW(F),byId=Object.fromEntries(F.n.map(n=>[n.id,n]));
+ const H=flowH(F)+(forExport?0:320),W=flowW(F)+(forExport?0:240),byId=Object.fromEntries(F.n.map(n=>[n.id,n]));
  const T=s=>esc(s);
  let g='',e='',t='';
  F.n.filter(n=>n.kind==='group').forEach(n=>{const lw=n.label?tw(n.label,12,true)+14:0;g+=`<g class="fn" data-id="${n.id}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8" fill="none" stroke="${FC.muted}" stroke-width="1.3" stroke-dasharray="6 4"/>${n.label?`<rect x="${n.x+10}" y="${n.y-8}" width="${lw}" height="16" fill="${FC.card}"/><text x="${n.x+17}" y="${n.y+4}" font-size="12" font-weight="700" fill="${FC.muted}">${T(n.label)}</text>`:''}${!forExport?`<rect class="hit" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" fill="none" stroke="transparent" stroke-width="10"/><rect class="hit" x="${n.x+10}" y="${n.y-8}" width="${lw||20}" height="16" fill="transparent"/>`:''}${sel===n.id&&!forExport?`<rect x="${n.x-3}" y="${n.y-3}" width="${n.w+6}" height="${n.h+6}" fill="none" stroke="${FC.sel}" stroke-width="2"/><rect class="rz" data-id="${n.id}" x="${n.x+n.w-7}" y="${n.y+n.h-7}" width="14" height="14" fill="${FC.sel}"/>`:''}</g>`});
@@ -1043,7 +1043,7 @@ function confirmImport(sec,fname,res){
 }
 
 // ===== 使用說明（圖文卡片；每次更新功能時同步更新 GUIDE_VER、卡片與更新紀錄）=====
-const GUIDE_VER='v21 · 2026-12-08';
+const GUIDE_VER='v22 · 2026-12-08';
 const N=n=>`<span class="gx-n">${n}</span>`;
 const GB=(t,c='',n)=>`<span class="gx-bn">${n?N(n):''}<span class="gx-b ${c}">${t}</span></span>`;
 const GI=(t,hl,n)=>`${n?N(n):''}<span class="gx-in ${hl?'hl':''}">${t}</span>`;
@@ -1089,7 +1089,7 @@ function guideHTML(){return `<div class="gview"><details open><summary>📖 HACC
  <h4 class="gh">快捷鍵</h4>
  <table class="gkeys"><tr><td>Ctrl＋Z</td><td>復原上一步（表格、流程圖都可用）</td></tr><tr><td>Ctrl＋Y</td><td>重做</td></tr><tr><td>Ctrl＋C／Ctrl＋V</td><td>流程圖選取步驟後複製、貼上（連同危害分析內容）</td></tr><tr><td>Delete</td><td>刪除流程圖中選取的項目</td></tr><tr><td>Ctrl＋滾輪</td><td>縮放流程圖</td></tr><tr><td>Esc</td><td>關閉視窗</td></tr></table>
  <details style="margin-top:14px"><summary>更新紀錄</summary><ul style="font-size:14px">
-  <li><b>v21</b>：HACCP 小組名單下方可顯示「文件編號、版次」，可隱藏或顯示；兩者可分別選靠左／置中／靠右（預設文件編號置中、版次靠右），所有計畫書共用。</li><li><b>v20</b>：HACCP 小組名單改為所有計畫書共用，新增、修改、刪除成員或欄位都會同步到每一本。</li><li><b>v19</b>：瀏覽器分頁改用 Casevoras 圖示，標題改為「HACCP計畫書工作台」。</li><li><b>v18</b>：匯入流程圖時，可自動為還沒有危害分析的步驟新增 B／C／P 三列。</li><li><b>v17</b>：流程圖「依編號自動排列」（匯入時也可自動排列、自動連線）；「清空這本」「清空流程圖」改為有「取消」的確認視窗；最近刪除可全部永久刪除；自訂章節每一段的上移、下移、刪除按鈕加大。</li><li><b>v16</b>：合併儲存格改為真正合併成一格並置中；沒選取時 A－／A＋ 會調整流程圖全部文字；自訂章節的文字與表格可交錯排列；欄位設定改為右側面板並標亮正在改的欄位；判定樹每一題之間都有連線與箭頭。</li><li><b>v15</b>：每一頁下方新增該頁的圖文使用說明（可展開／收合，會記住狀態）；使用說明新增「目錄與章節」「CCP 判定樹」。</li><li><b>v14</b>：流程圖連點兩下直接改文字；拉箭頭拖到附近自動接上；虛線箭頭切換；A－／A＋ 調整字體；新虛線框預設不顯示標題。</li><li><b>v13</b>：每個表格可用「⚙ 欄位設定」新增／刪除／改名欄位、設定上層標題與勾選欄、相同內容合併；判定樹自動編號、加上箭頭；本計畫判定結果可編輯、可加欄位；危害分析可選「B：」代碼或「B 生物性危害：」文字寫法；自訂章節可插入表格；表頭文字置中；畫面上的頁次自動帶入。</li><li><b>v12</b>：改為 Casevoras 工作台版面（左側選單、Logo）；使用說明改為圖文卡片；「匯出備份／匯入備份」改名為「下載備份／從備份還原」。</li>
+  <li><b>v22</b>：流程圖畫布下方和右方永遠多留空白，框可以一直往下、往右拖（列印與匯出時自動裁掉空白）。</li><li><b>v21</b>：HACCP 小組名單下方可顯示「文件編號、版次」，可隱藏或顯示；兩者可分別選靠左／置中／靠右（預設文件編號置中、版次靠右），所有計畫書共用。</li><li><b>v20</b>：HACCP 小組名單改為所有計畫書共用，新增、修改、刪除成員或欄位都會同步到每一本。</li><li><b>v19</b>：瀏覽器分頁改用 Casevoras 圖示，標題改為「HACCP計畫書工作台」。</li><li><b>v18</b>：匯入流程圖時，可自動為還沒有危害分析的步驟新增 B／C／P 三列。</li><li><b>v17</b>：流程圖「依編號自動排列」（匯入時也可自動排列、自動連線）；「清空這本」「清空流程圖」改為有「取消」的確認視窗；最近刪除可全部永久刪除；自訂章節每一段的上移、下移、刪除按鈕加大。</li><li><b>v16</b>：合併儲存格改為真正合併成一格並置中；沒選取時 A－／A＋ 會調整流程圖全部文字；自訂章節的文字與表格可交錯排列；欄位設定改為右側面板並標亮正在改的欄位；判定樹每一題之間都有連線與箭頭。</li><li><b>v15</b>：每一頁下方新增該頁的圖文使用說明（可展開／收合，會記住狀態）；使用說明新增「目錄與章節」「CCP 判定樹」。</li><li><b>v14</b>：流程圖連點兩下直接改文字；拉箭頭拖到附近自動接上；虛線箭頭切換；A－／A＋ 調整字體；新虛線框預設不顯示標題。</li><li><b>v13</b>：每個表格可用「⚙ 欄位設定」新增／刪除／改名欄位、設定上層標題與勾選欄、相同內容合併；判定樹自動編號、加上箭頭；本計畫判定結果可編輯、可加欄位；危害分析可選「B：」代碼或「B 生物性危害：」文字寫法；自訂章節可插入表格；表頭文字置中；畫面上的頁次自動帶入。</li><li><b>v12</b>：改為 Casevoras 工作台版面（左側選單、Logo）；使用說明改為圖文卡片；「匯出備份／匯入備份」改名為「下載備份／從備份還原」。</li>
   <li><b>v11</b>：新增「從範例開始」（虛構的範例產品）。</li>
   <li><b>v10</b>：移除內建範例資料，網頁版只剩空白範本。</li>
   <li><b>v9</b>：每一頁都有表頭、頁次逐頁計算；不再印出瀏覽器的日期與網址；頁首頁尾 6 格自訂。</li>
@@ -1300,7 +1300,7 @@ function prepare(sel,measure){
   const body=el.querySelector('.pbody');if(s.id!=='cover')body.insertAdjacentHTML('beforeend',head(s.id,s.title));const pg={el,body,sec:s,base:body.children.length};pages.push(pg);return pg};
  const fits=pg=>{const last=pg.body.lastElementChild;if(!last)return true;return last.getBoundingClientRect().bottom<=limitOf(pg)+0.5};
  const shrink=(pg,el)=>{const top=el.getBoundingClientRect().top,room=limitOf(pg)-top,h=el.getBoundingClientRect().height;if(h>room&&room>40)el.style.zoom=Math.max(.3,room/h)};
- order.forEach(s=>{const src=$('s-'+s.id);if(!src)return;const c=src.cloneNode(true);c.querySelectorAll('.noprint,.toast').forEach(x=>x.remove());const dh=c.querySelector(':scope > table.dh');if(dh)dh.remove();c.querySelectorAll('[id]').forEach(x=>{if(x.id!=='ptoc')x.removeAttribute('id')});
+ order.forEach(s=>{const src=$('s-'+s.id);if(!src)return;const c=src.cloneNode(true);c.querySelectorAll('.noprint,.toast').forEach(x=>x.remove());const dh=c.querySelector(':scope > table.dh');if(dh)dh.remove();c.querySelectorAll('[id]').forEach(x=>{if(x.id!=='ptoc')x.removeAttribute('id')});c.querySelectorAll('.fwrap').forEach(x=>{x.innerHTML=flowSVG(S.flow,null,true)});
   if(s.id==='toc'){const pt=c.querySelector('.ptoc');if(pt)pt.innerHTML=order.filter(x=>x.id!=='cover'&&x.id!=='toc').map(x=>`<li data-ts="${esc(x.id)}"><span>${esc(x.title)}</span><span class="d"></span><span class="tp">00</span></li>`).join('')}
   start[s.id]=pages.length+1;let cur=newPage(s);
   [...c.children].forEach(part=>{cur.body.appendChild(part);if(fits(cur))return;
