@@ -443,13 +443,16 @@ let repaired=0;
 function migrate(){S.pages=S.pages||{};S.cols=S.cols||{};if(!S.f.hzStyle)S.f.hzStyle='code';(S.t.tree||[]).forEach(r=>{r.q=String(r.q||'').replace(/^\s*Q\d+\s*/i,'')});S.custom=S.custom||{};S.bin=(S.bin||[]).filter(x=>Date.now()-x.at<30*864e5);
  if(!S.flow)S.flow={n:[],e:[],seq:1};linkLegacy(S.t.ha,S.flow);
  if(!S.f.layoutV)Object.assign(S.f,{hs:'B',vpSplit:true,orient:'portrait',hdr:{tl:'',tc:'',tr:'',bl:'',bc:'',br:''},layoutV:1});
- const ha=S.t.ha;
-
+ applyShared();
 }
+const SHK='haccp-shared';let SH=null;try{const j=JSON.parse(localStorage.getItem(SHK)||'null');if(j&&Array.isArray(j.team))SH=j}catch(e){}
+const blankTeam=a=>!a||!a.some(r=>Object.entries(r).some(([k,v])=>typeof v==='string'&&v.trim()));
+function applyShared(){if(!SH){SH={v:1,team:S.t.team||[],cols:(S.cols&&S.cols.team)||null};saveShared()}S.t.team=SH.team;S.cols=S.cols||{};if(SH.cols)S.cols.team=SH.cols;else delete S.cols.team}
+function saveShared(){if(!S)return;SH={v:1,team:S.t.team||[],cols:(S.cols&&S.cols.team)||null};try{localStorage.setItem(SHK,JSON.stringify(SH))}catch(e){}}
 S=load();const fresh=!S;if(!S)S=defaults();migrate();
 let saveT,hist=[],redoS=[],lastSnap=null;
 function save(){clearTimeout(saveT);saveT=setTimeout(commit,350)}
-function persist(cur){try{localStorage.setItem(pkey(IX.cur),cur);const it=IX.list.find(x=>x.id===IX.cur);if(it&&!it.custom)it.name=S.f.prod||'';localStorage.setItem(IDX,JSON.stringify(IX));storeOK=true;stat('已自動儲存 '+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}));refreshPlanSel()}catch(e){storeOK=false;stat('⚠ 瀏覽器不允許儲存，請記得按「下載備份」保存內容')}}
+function persist(cur){try{localStorage.setItem(pkey(IX.cur),cur);saveShared();const it=IX.list.find(x=>x.id===IX.cur);if(it&&!it.custom)it.name=S.f.prod||'';localStorage.setItem(IDX,JSON.stringify(IX));storeOK=true;stat('已自動儲存 '+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}));refreshPlanSel()}catch(e){storeOK=false;stat('⚠ 瀏覽器不允許儲存，請記得按「下載備份」保存內容')}}
 function commit(){clearTimeout(saveT);const cur=JSON.stringify(S);if(cur===lastSnap)return;if(lastSnap!==null){hist.push(lastSnap);if(hist.length>80)hist.shift();redoS=[]}lastSnap=cur;persist(cur);bgPages()}
 function undoStep(){commit();if(!hist.length){toast('沒有可以復原的動作');return}redoS.push(lastSnap);lastSnap=hist.pop();S=JSON.parse(lastSnap);persist(lastSnap);fsel=null;$('hs').value=S.f.hs||'B';applyPage();renderAll();toast('已復原上一步（Ctrl+Y 重做）')}
 function redoStep(){commit();if(!redoS.length){toast('沒有可以重做的動作');return}hist.push(lastSnap);lastSnap=redoS.pop();S=JSON.parse(lastSnap);persist(lastSnap);fsel=null;$('hs').value=S.f.hs||'B';applyPage();renderAll();toast('已重做')}
@@ -1036,7 +1039,7 @@ function confirmImport(sec,fname,res){
 }
 
 // ===== 使用說明（圖文卡片；每次更新功能時同步更新 GUIDE_VER、卡片與更新紀錄）=====
-const GUIDE_VER='v19 · 2026-12-04';
+const GUIDE_VER='v20 · 2026-12-08';
 const N=n=>`<span class="gx-n">${n}</span>`;
 const GB=(t,c='',n)=>`<span class="gx-bn">${n?N(n):''}<span class="gx-b ${c}">${t}</span></span>`;
 const GI=(t,hl,n)=>`${n?N(n):''}<span class="gx-in ${hl?'hl':''}">${t}</span>`;
@@ -1055,7 +1058,7 @@ function guideHTML(){return `<div class="gview"><details open><summary>📖 HACC
   </ul></div>
  <div class="mg-grid">
  ${STEP(1,'建立計畫書',`<div class="gx-c"><div class="gx-row"><span class="gx-s">計畫書</span>${GI('範例產品 ▾',1,1)}</div><div class="gx-row">${GB('＋ 新增一本','dk hl',2)}${GB('管理計畫書','hl',3)}</div></div>`,
-  `<p>上方「計畫書」${N(1)}切換不同產品。</p><p>「＋ 新增一本」${N(2)}可選：<b>複製目前這本</b>（相似產品最快）、<b>空白計畫書</b>、<b>從範例開始</b>（虛構的範例產品，可以邊看邊改）。</p><p>「管理計畫書」${N(3)}可以改名稱、開啟、複製、刪除。</p>`)}
+  `<p>上方「計畫書」${N(1)}切換不同產品。</p><p>「＋ 新增一本」${N(2)}可選：<b>複製目前這本</b>（相似產品最快）、<b>空白計畫書</b>、<b>從範例開始</b>（虛構的範例產品，可以邊看邊改）。</p><p>「管理計畫書」${N(3)}可以改名稱、開啟、複製、刪除。</p><p><b>HACCP 小組名單是所有計畫書共用的</b>，在任何一本修改，其他本都會同步更新。</p>`)}
  ${STEP(2,'封面與基本資料',`<div class="gx-c"><div class="gx-row">${GI('公司名稱：範例食品股份有限公司')}</div><div class="gx-row">${GI('產品名稱：範例產品',1,1)}</div><div class="gx-row">${GI('文件編號：DEMO-01')}${GI('版本 1.0')}</div><div class="gx-row">${GI('制定日期 2026/01/15 📅',1,2)}</div></div>`,
   `<p>在「封面」填<b>產品名稱</b>${N(1)}、公司名稱、文件編號、制定單位、版本，會自動套用到每一頁表頭。</p><p><b>制定日期</b>${N(2)}點一下選日期，會自動換算成民國年。</p><p>封面下方的<b>修訂紀錄</b>、制定／審查／核准欄直接填寫。</p>`)}
  ${STEP(3,'版面設定',`<div class="gx-c"><div class="gx-t">表頭樣式</div><div class="gx-row">${N(1)}<span class="gx-tag dk">樣式 B</span><span class="gx-tag">樣式 A</span><span class="gx-s">☑ 版次、頁次分格</span></div><div class="gx-row">${N(2)}<span class="gx-tag dk">直式 A4</span><span class="gx-tag">橫式 A4</span></div><div class="gx-t">頁首／頁尾</div><div class="gx-row">${N(3)}${GI('左',0)}${GI('中',0)}${GI('{章節}',1)}</div><div class="gx-row"><span class="gx-tag">{頁碼}</span><span class="gx-tag">{總頁數}</span><span class="gx-tag">{公司}</span></div></div>`,
@@ -1082,7 +1085,7 @@ function guideHTML(){return `<div class="gview"><details open><summary>📖 HACC
  <h4 class="gh">快捷鍵</h4>
  <table class="gkeys"><tr><td>Ctrl＋Z</td><td>復原上一步（表格、流程圖都可用）</td></tr><tr><td>Ctrl＋Y</td><td>重做</td></tr><tr><td>Ctrl＋C／Ctrl＋V</td><td>流程圖選取步驟後複製、貼上（連同危害分析內容）</td></tr><tr><td>Delete</td><td>刪除流程圖中選取的項目</td></tr><tr><td>Ctrl＋滾輪</td><td>縮放流程圖</td></tr><tr><td>Esc</td><td>關閉視窗</td></tr></table>
  <details style="margin-top:14px"><summary>更新紀錄</summary><ul style="font-size:14px">
-  <li><b>v19</b>：瀏覽器分頁改用 Casevoras 圖示，標題改為「HACCP計畫書工作台」。</li><li><b>v18</b>：匯入流程圖時，可自動為還沒有危害分析的步驟新增 B／C／P 三列。</li><li><b>v17</b>：流程圖「依編號自動排列」（匯入時也可自動排列、自動連線）；「清空這本」「清空流程圖」改為有「取消」的確認視窗；最近刪除可全部永久刪除；自訂章節每一段的上移、下移、刪除按鈕加大。</li><li><b>v16</b>：合併儲存格改為真正合併成一格並置中；沒選取時 A－／A＋ 會調整流程圖全部文字；自訂章節的文字與表格可交錯排列；欄位設定改為右側面板並標亮正在改的欄位；判定樹每一題之間都有連線與箭頭。</li><li><b>v15</b>：每一頁下方新增該頁的圖文使用說明（可展開／收合，會記住狀態）；使用說明新增「目錄與章節」「CCP 判定樹」。</li><li><b>v14</b>：流程圖連點兩下直接改文字；拉箭頭拖到附近自動接上；虛線箭頭切換；A－／A＋ 調整字體；新虛線框預設不顯示標題。</li><li><b>v13</b>：每個表格可用「⚙ 欄位設定」新增／刪除／改名欄位、設定上層標題與勾選欄、相同內容合併；判定樹自動編號、加上箭頭；本計畫判定結果可編輯、可加欄位；危害分析可選「B：」代碼或「B 生物性危害：」文字寫法；自訂章節可插入表格；表頭文字置中；畫面上的頁次自動帶入。</li><li><b>v12</b>：改為 Casevoras 工作台版面（左側選單、Logo）；使用說明改為圖文卡片；「匯出備份／匯入備份」改名為「下載備份／從備份還原」。</li>
+  <li><b>v20</b>：HACCP 小組名單改為所有計畫書共用，新增、修改、刪除成員或欄位都會同步到每一本。</li><li><b>v19</b>：瀏覽器分頁改用 Casevoras 圖示，標題改為「HACCP計畫書工作台」。</li><li><b>v18</b>：匯入流程圖時，可自動為還沒有危害分析的步驟新增 B／C／P 三列。</li><li><b>v17</b>：流程圖「依編號自動排列」（匯入時也可自動排列、自動連線）；「清空這本」「清空流程圖」改為有「取消」的確認視窗；最近刪除可全部永久刪除；自訂章節每一段的上移、下移、刪除按鈕加大。</li><li><b>v16</b>：合併儲存格改為真正合併成一格並置中；沒選取時 A－／A＋ 會調整流程圖全部文字；自訂章節的文字與表格可交錯排列；欄位設定改為右側面板並標亮正在改的欄位；判定樹每一題之間都有連線與箭頭。</li><li><b>v15</b>：每一頁下方新增該頁的圖文使用說明（可展開／收合，會記住狀態）；使用說明新增「目錄與章節」「CCP 判定樹」。</li><li><b>v14</b>：流程圖連點兩下直接改文字；拉箭頭拖到附近自動接上；虛線箭頭切換；A－／A＋ 調整字體；新虛線框預設不顯示標題。</li><li><b>v13</b>：每個表格可用「⚙ 欄位設定」新增／刪除／改名欄位、設定上層標題與勾選欄、相同內容合併；判定樹自動編號、加上箭頭；本計畫判定結果可編輯、可加欄位；危害分析可選「B：」代碼或「B 生物性危害：」文字寫法；自訂章節可插入表格；表頭文字置中；畫面上的頁次自動帶入。</li><li><b>v12</b>：改為 Casevoras 工作台版面（左側選單、Logo）；使用說明改為圖文卡片；「匯出備份／匯入備份」改名為「下載備份／從備份還原」。</li>
   <li><b>v11</b>：新增「從範例開始」（虛構的範例產品）。</li>
   <li><b>v10</b>：移除內建範例資料，網頁版只剩空白範本。</li>
   <li><b>v9</b>：每一頁都有表頭、頁次逐頁計算；不再印出瀏覽器的日期與網址；頁首頁尾 6 格自訂。</li>
@@ -1123,7 +1126,7 @@ const R={
   <ul class="tocl noprint">${S.secs.map((s,i)=>`<li class="${s.on?'':'off'}" data-s="${i}"><input type="checkbox" data-act="secOn" ${s.on?'checked':''} aria-label="納入 ${esc(s.title)}"><input class="ed" data-sec="${i}" value="${esc(s.title)}" maxlength="40" aria-label="章節名稱"><span class="pg">${S.pages[s.id]?'第 '+esc(S.pages[s.id].split('/')[0])+' 頁':''}</span><span class="ra" style="background:none"><button type="button" data-act="secUp" aria-label="上移">↑</button><button type="button" data-act="secDn" aria-label="下移">↓</button>${s.custom?'<button type="button" data-act="secDel" aria-label="刪除章節">✕</button>':''}</span></li>`).join('')}</ul>
   <div class="tadd noprint"><button type="button" class="btn" data-act="secAdd">＋ 新增章節</button></div>
   <ol class="ptoc printonly" id="ptoc"></ol>`,
- team:()=>`<h2>HACCP小組名單</h2><div class="tadd noprint" style="margin:0 0 10px">${impBtn('team')}</div>${tbl('team','＋ 新增成員')}`,
+ team:()=>`<h2>HACCP小組名單</h2><p class="lead noprint">🔗 <b>所有計畫書共用同一份小組名單</b>：在任何一本新增、修改、刪除成員或調整欄位，其他每一本都會同步更新。</p><div class="tadd noprint" style="margin:0 0 10px">${impBtn('team')}</div>${tbl('team','＋ 新增成員')}`,
  product:()=>`<h2>產品資訊表</h2><p class="lead noprint">左欄項目名稱也可以修改；需要的項目可自行新增或刪除。</p><div class="tadd noprint" style="margin:0 0 10px">${impBtn('product')}</div>${tbl('product','＋ 新增項目')}`,
  monitor:()=>`<h2>食品監測計畫表</h2><div class="tadd noprint" style="margin:0 0 10px">${impBtn('monitor')}</div>${tbl('monitor')}<p class="hint noprint">同一個監測標的寫一樣的名稱，列印時會自動合併成同一格。點 ✓ 格子可切換。</p>`,
  flow:()=>flowSec(),
