@@ -173,6 +173,7 @@ td.dup{border-top-style:hidden}
 .gd-body code{background:var(--soft);padding:0 4px;border-radius:4px}
 .pmlist{list-style:none;padding:0;margin:8px 0;max-height:52vh;overflow:auto}.pmlist li{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.pmlist .ed{flex:1;min-width:160px}.pmb{display:flex;gap:6px;align-items:center}
 .bnh{margin:14px 0 2px;font-size:15px}
+.pmmv{min-width:36px;padding:3px 8px}.pmmv:disabled{opacity:.35;cursor:default}
 .newdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ccp);margin-left:5px;vertical-align:middle}
 .custom-body{min-height:240px;border:1px dashed var(--line);border-radius:10px;padding:12px}
 /* modal + toast */
@@ -481,8 +482,8 @@ function openPlanNew(){const cur=S.f.prod||'目前這本';
   IX.list.push({id,name:d.f.prod||''});$('modal').hidden=true;usePlan(id,d,k==='copy'?'已複製成新的一本，請到封面改產品名稱':'已新增一本計畫書，請到封面填產品名稱');setTimeout(()=>{const f=$('f-prod');if(f){f.focus();f.select()}},50)})}
 function openPlanMgr(){commit();
  $('modal').innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-labelledby="pmT" style="max-width:640px"><h3 id="pmT">管理計畫書</h3><p class="lead" style="margin:0 0 6px">可以改名稱、開啟、複製或刪除。名稱留空時，會自動使用封面的產品名稱。</p>
- <ul class="pmlist">${IX.list.map((p,i)=>`<li data-pid="${esc(p.id)}"><input class="ed" data-pname maxlength="40" value="${esc(p.custom?p.name:'')}" placeholder="${esc(p.name||'未命名產品 '+(i+1))}" aria-label="計畫書名稱"><span class="pmb">${p.id===IX.cur?'<span class="tag t-prp">目前開啟</span>':'<button type="button" class="btn" data-pm="open">開啟</button>'}<button type="button" class="btn" data-pm="copy">複製</button><button type="button" class="btn" data-pm="del">刪除</button></span></li>`).join('')}</ul>
- <div class="row" style="justify-content:space-between"><button type="button" class="btn" data-pm="new">＋ 新增一本</button><button type="button" class="btn pri" id="pmDone">完成</button></div></div>`;
+ <ul class="pmlist">${IX.list.map((p,i)=>`<li data-pid="${esc(p.id)}"><input class="ed" data-pname maxlength="40" value="${esc(p.custom?p.name:'')}" placeholder="${esc(p.name||'未命名產品 '+(i+1))}" aria-label="計畫書名稱"><span class="pmb"><button type="button" class="btn pmmv" data-pm="up" aria-label="上移" ${i===0?'disabled':''}>↑</button><button type="button" class="btn pmmv" data-pm="dn" aria-label="下移" ${i===IX.list.length-1?'disabled':''}>↓</button>${p.id===IX.cur?'<span class="tag t-prp">目前開啟</span>':'<button type="button" class="btn" data-pm="open">開啟</button>'}<button type="button" class="btn" data-pm="copy">複製</button><button type="button" class="btn" data-pm="del">刪除</button></span></li>`).join('')}</ul>
+ <div class="row" style="justify-content:space-between"><span><button type="button" class="btn" data-pm="new">＋ 新增一本</button> <button type="button" class="btn" data-pm="sort">依名稱排序</button></span><button type="button" class="btn pri" id="pmDone">完成</button></div></div>`;
  $('modal').hidden=false;$('pmDone').onclick=()=>$('modal').hidden=true;
  const box=$('modal').querySelector('.box');
  box.addEventListener('input',e=>{if(e.target.dataset.pname===undefined)return;const id=e.target.closest('li').dataset.pid;const it=IX.list.find(x=>x.id===id);const v=e.target.value.trim();
@@ -490,6 +491,8 @@ function openPlanMgr(){commit();
   try{localStorage.setItem(IDX,JSON.stringify(IX))}catch(e){}refreshPlanSel()});
  box.addEventListener('click',e=>{const b=e.target.closest('[data-pm]');if(!b)return;const k=b.dataset.pm;const id=b.closest('li')?.dataset.pid;
   if(k==='new'){openPlanNew();return}
+  if(k==='up'||k==='dn'){const i=IX.list.findIndex(x=>x.id===id);const j=k==='up'?i-1:i+1;if(i<0||j<0||j>=IX.list.length)return;[IX.list[i],IX.list[j]]=[IX.list[j],IX.list[i]];try{localStorage.setItem(IDX,JSON.stringify(IX))}catch(err){}refreshPlanSel();openPlanMgr();const nb=$('modal').querySelector(`li[data-pid="${CSS.escape(id)}"] [data-pm="${k}"]`);if(nb&&!nb.disabled)nb.focus();return}
+  if(k==='sort'){const prev=IX.list.slice();const nm=p=>p.name||'';IX.list.sort((a,b)=>nm(a).localeCompare(nm(b),'zh-Hant-TW-u-co-stroke'));try{localStorage.setItem(IDX,JSON.stringify(IX))}catch(err){}refreshPlanSel();openPlanMgr();toast('已依名稱排序',()=>{IX.list=prev;try{localStorage.setItem(IDX,JSON.stringify(IX))}catch(err){}refreshPlanSel();if(!$('modal').hidden)openPlanMgr()});return}
   if(k==='open'){$('modal').hidden=true;switchPlan(id);return}
   if(k==='copy'){commit();let d;try{d=id===IX.cur?JSON.parse(JSON.stringify(S)):JSON.parse(localStorage.getItem(pkey(id)))}catch(err){d=null}if(!d){toast('讀不到這本計畫書');return}const src=IX.list.find(x=>x.id===id);const nid='p'+uid();d.f.prod=(d.f.prod||'')+'（複製）';IX.list.push({id:nid,name:src.custom?src.name+'（複製）':d.f.prod,custom:!!src.custom});try{localStorage.setItem(pkey(nid),JSON.stringify(d));localStorage.setItem(IDX,JSON.stringify(IX))}catch(err){}refreshPlanSel();openPlanMgr();toast('已複製一本');return}
   if(k==='del'){if(IX.list.length<2){toast('至少要保留一本計畫書');return}
@@ -1051,7 +1054,7 @@ function confirmImport(sec,fname,res){
 }
 
 // ===== 使用說明（圖文卡片；每次更新功能時同步更新 GUIDE_VER、卡片與更新紀錄）=====
-const GUIDE_VER='v23 · 2026-12-09';
+const GUIDE_VER='v24 · 2026-12-15';
 const N=n=>`<span class="gx-n">${n}</span>`;
 const GB=(t,c='',n)=>`<span class="gx-bn">${n?N(n):''}<span class="gx-b ${c}">${t}</span></span>`;
 const GI=(t,hl,n)=>`${n?N(n):''}<span class="gx-in ${hl?'hl':''}">${t}</span>`;
@@ -1070,7 +1073,7 @@ function guideHTML(){return `<div class="gview"><details open><summary>📖 HACC
   </ul></div>
  <div class="mg-grid">
  ${STEP(1,'建立計畫書',`<div class="gx-c"><div class="gx-row"><span class="gx-s">計畫書</span>${GI('範例產品 ▾',1,1)}</div><div class="gx-row">${GB('＋ 新增一本','dk hl',2)}${GB('管理計畫書','hl',3)}</div></div>`,
-  `<p>上方「計畫書」${N(1)}切換不同產品。</p><p>「＋ 新增一本」${N(2)}可選：<b>複製目前這本</b>（相似產品最快）、<b>空白計畫書</b>、<b>從範例開始</b>（虛構的範例產品，可以邊看邊改）。</p><p>「管理計畫書」${N(3)}可以改名稱、開啟、複製、刪除。</p><p><b>HACCP 小組名單是所有計畫書共用的</b>，在任何一本修改，其他本都會同步更新。名單下方可以填小組名單自己的「文件編號、版次」，可隱藏或顯示；文件編號和版次可以<b>分別</b>選靠左、置中、靠右（一樣所有計畫書共用）。</p>`)}
+  `<p>上方「計畫書」${N(1)}切換不同產品。</p><p>「＋ 新增一本」${N(2)}可選：<b>複製目前這本</b>（相似產品最快）、<b>空白計畫書</b>、<b>從範例開始</b>（虛構的範例產品，可以邊看邊改）。</p><p>「管理計畫書」${N(3)}可以改名稱、開啟、複製、刪除，也能用 ↑↓ 調整順序或「依名稱排序」，上方下拉選單會照這個順序顯示。</p><p><b>HACCP 小組名單是所有計畫書共用的</b>，在任何一本修改，其他本都會同步更新。名單下方可以填小組名單自己的「文件編號、版次」，可隱藏或顯示；文件編號和版次可以<b>分別</b>選靠左、置中、靠右（一樣所有計畫書共用）。</p>`)}
  ${STEP(2,'封面與基本資料',`<div class="gx-c"><div class="gx-row">${GI('公司名稱：範例食品股份有限公司')}</div><div class="gx-row">${GI('產品名稱：範例產品',1,1)}</div><div class="gx-row">${GI('文件編號：DEMO-01')}${GI('版本 1.0')}</div><div class="gx-row">${GI('制定日期 2026/01/15 📅',1,2)}</div></div>`,
   `<p>在「封面」填<b>產品名稱</b>${N(1)}、公司名稱、文件編號、制定單位、版本，會自動套用到每一頁表頭。</p><p><b>制定日期</b>${N(2)}點一下選日期，會自動換算成民國年。</p><p>封面下方的<b>修訂紀錄</b>、制定／審查／核准欄直接填寫。</p>`)}
  ${STEP(3,'版面設定',`<div class="gx-c"><div class="gx-t">表頭樣式</div><div class="gx-row">${N(1)}<span class="gx-tag dk">樣式 B</span><span class="gx-tag">樣式 A</span><span class="gx-s">☑ 版次、頁次分格</span></div><div class="gx-row">${N(2)}<span class="gx-tag dk">直式 A4</span><span class="gx-tag">橫式 A4</span></div><div class="gx-t">頁首／頁尾</div><div class="gx-row">${N(3)}${GI('左',0)}${GI('中',0)}${GI('{章節}',1)}</div><div class="gx-row"><span class="gx-tag">{頁碼}</span><span class="gx-tag">{總頁數}</span><span class="gx-tag">{公司}</span></div></div>`,
@@ -1097,7 +1100,7 @@ function guideHTML(){return `<div class="gview"><details open><summary>📖 HACC
  <h4 class="gh">快捷鍵</h4>
  <table class="gkeys"><tr><td>Ctrl＋Z</td><td>復原上一步（表格、流程圖都可用）</td></tr><tr><td>Ctrl＋Y</td><td>重做</td></tr><tr><td>Ctrl＋C／Ctrl＋V</td><td>流程圖選取步驟後複製、貼上（連同危害分析內容）</td></tr><tr><td>Delete</td><td>刪除流程圖中選取的項目</td></tr><tr><td>Ctrl＋滾輪</td><td>縮放流程圖</td></tr><tr><td>Esc</td><td>關閉視窗</td></tr></table>
  <details style="margin-top:14px"><summary>更新紀錄</summary><ul style="font-size:14px">
-  <li><b>v23</b>：產品資訊表可新增多頁（每個品項一頁，可填品項名稱，列印時各自換頁）；一般表格不再有內部捲軸，直接整頁往下拉（危害分析、監測計畫等寬表格仍保留）。</li><li><b>v22</b>：流程圖畫布下方和右方永遠多留空白，框可以一直往下、往右拖（列印與匯出時自動裁掉空白）。</li><li><b>v21</b>：HACCP 小組名單下方可顯示「文件編號、版次」，可隱藏或顯示；兩者可分別選靠左／置中／靠右（預設文件編號置中、版次靠右），所有計畫書共用。</li><li><b>v20</b>：HACCP 小組名單改為所有計畫書共用，新增、修改、刪除成員或欄位都會同步到每一本。</li><li><b>v19</b>：瀏覽器分頁改用 Casevoras 圖示，標題改為「HACCP計畫書工作台」。</li><li><b>v18</b>：匯入流程圖時，可自動為還沒有危害分析的步驟新增 B／C／P 三列。</li><li><b>v17</b>：流程圖「依編號自動排列」（匯入時也可自動排列、自動連線）；「清空這本」「清空流程圖」改為有「取消」的確認視窗；最近刪除可全部永久刪除；自訂章節每一段的上移、下移、刪除按鈕加大。</li><li><b>v16</b>：合併儲存格改為真正合併成一格並置中；沒選取時 A－／A＋ 會調整流程圖全部文字；自訂章節的文字與表格可交錯排列；欄位設定改為右側面板並標亮正在改的欄位；判定樹每一題之間都有連線與箭頭。</li><li><b>v15</b>：每一頁下方新增該頁的圖文使用說明（可展開／收合，會記住狀態）；使用說明新增「目錄與章節」「CCP 判定樹」。</li><li><b>v14</b>：流程圖連點兩下直接改文字；拉箭頭拖到附近自動接上；虛線箭頭切換；A－／A＋ 調整字體；新虛線框預設不顯示標題。</li><li><b>v13</b>：每個表格可用「⚙ 欄位設定」新增／刪除／改名欄位、設定上層標題與勾選欄、相同內容合併；判定樹自動編號、加上箭頭；本計畫判定結果可編輯、可加欄位；危害分析可選「B：」代碼或「B 生物性危害：」文字寫法；自訂章節可插入表格；表頭文字置中；畫面上的頁次自動帶入。</li><li><b>v12</b>：改為 Casevoras 工作台版面（左側選單、Logo）；使用說明改為圖文卡片；「匯出備份／匯入備份」改名為「下載備份／從備份還原」。</li>
+  <li><b>v24</b>：管理計畫書可用 ↑↓ 調整順序，或一鍵「依名稱排序」，上方下拉選單照這個順序顯示。</li><li><b>v23</b>：產品資訊表可新增多頁（每個品項一頁，可填品項名稱，列印時各自換頁）；一般表格不再有內部捲軸，直接整頁往下拉（危害分析、監測計畫等寬表格仍保留）。</li><li><b>v22</b>：流程圖畫布下方和右方永遠多留空白，框可以一直往下、往右拖（列印與匯出時自動裁掉空白）。</li><li><b>v21</b>：HACCP 小組名單下方可顯示「文件編號、版次」，可隱藏或顯示；兩者可分別選靠左／置中／靠右（預設文件編號置中、版次靠右），所有計畫書共用。</li><li><b>v20</b>：HACCP 小組名單改為所有計畫書共用，新增、修改、刪除成員或欄位都會同步到每一本。</li><li><b>v19</b>：瀏覽器分頁改用 Casevoras 圖示，標題改為「HACCP計畫書工作台」。</li><li><b>v18</b>：匯入流程圖時，可自動為還沒有危害分析的步驟新增 B／C／P 三列。</li><li><b>v17</b>：流程圖「依編號自動排列」（匯入時也可自動排列、自動連線）；「清空這本」「清空流程圖」改為有「取消」的確認視窗；最近刪除可全部永久刪除；自訂章節每一段的上移、下移、刪除按鈕加大。</li><li><b>v16</b>：合併儲存格改為真正合併成一格並置中；沒選取時 A－／A＋ 會調整流程圖全部文字；自訂章節的文字與表格可交錯排列；欄位設定改為右側面板並標亮正在改的欄位；判定樹每一題之間都有連線與箭頭。</li><li><b>v15</b>：每一頁下方新增該頁的圖文使用說明（可展開／收合，會記住狀態）；使用說明新增「目錄與章節」「CCP 判定樹」。</li><li><b>v14</b>：流程圖連點兩下直接改文字；拉箭頭拖到附近自動接上；虛線箭頭切換；A－／A＋ 調整字體；新虛線框預設不顯示標題。</li><li><b>v13</b>：每個表格可用「⚙ 欄位設定」新增／刪除／改名欄位、設定上層標題與勾選欄、相同內容合併；判定樹自動編號、加上箭頭；本計畫判定結果可編輯、可加欄位；危害分析可選「B：」代碼或「B 生物性危害：」文字寫法；自訂章節可插入表格；表頭文字置中；畫面上的頁次自動帶入。</li><li><b>v12</b>：改為 Casevoras 工作台版面（左側選單、Logo）；使用說明改為圖文卡片；「匯出備份／匯入備份」改名為「下載備份／從備份還原」。</li>
   <li><b>v11</b>：新增「從範例開始」（虛構的範例產品）。</li>
   <li><b>v10</b>：移除內建範例資料，網頁版只剩空白範本。</li>
   <li><b>v9</b>：每一頁都有表頭、頁次逐頁計算；不再印出瀏覽器的日期與網址；頁首頁尾 6 格自訂。</li>
