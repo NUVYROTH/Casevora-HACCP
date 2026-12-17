@@ -58,7 +58,7 @@ main{padding-block:18px 40px}
 .scroll{overflow:auto;border:1px solid var(--line);border-radius:10px}
 .scroll:has(> .g-ha),.scroll:has(> .g-monitor){max-height:72vh}
 .grid thead{position:sticky;top:0;z-index:2}
-.g-ha td:first-child,.g-ha thead tr:first-child th:first-child{position:sticky;left:0;z-index:1;background:var(--card);box-shadow:1px 0 0 var(--line)}
+.g-ha td[data-ck="step"],.g-ha thead tr:first-child th:first-child{position:sticky;left:0;z-index:1;background:var(--card);box-shadow:1px 0 0 var(--line)}
 .g-ha thead tr:first-child th:first-child{z-index:3;background:var(--soft)}
 .zoom{display:inline-flex;gap:4px;align-items:center}.zoom .btn{min-width:38px}
 table.grid{border-collapse:collapse;width:100%;font-size:14px}
@@ -216,7 +216,7 @@ body.pm main .sec.pon.first{break-before:auto}
 #printRoot .noprint,#printRoot header.app,#printRoot nav.tabs{display:none!important}
 #printRoot .printonly{display:block}
 #printRoot .scroll{overflow:visible;border:0;max-height:none}
-#printRoot .grid thead{position:static}#printRoot .g-ha td:first-child{position:static;box-shadow:none}
+#printRoot .grid thead{position:static}#printRoot .g-ha td[data-ck="step"]{position:static;box-shadow:none}
 #printRoot .grid{font-size:10px;color:#111}
 #printRoot .grid th,#printRoot .grid td{padding:3px 5px;border:1px solid #777}
 #printRoot .grid thead th{background:#eee}
@@ -1057,7 +1057,7 @@ function confirmImport(sec,fname,res){
 }
 
 // ===== 使用說明（圖文卡片；每次更新功能時同步更新 GUIDE_VER、卡片與更新紀錄）=====
-const GUIDE_VER='v25 · 2026-12-17';
+const GUIDE_VER='v26 · 2026-12-17';
 const N=n=>`<span class="gx-n">${n}</span>`;
 const GB=(t,c='',n)=>`<span class="gx-bn">${n?N(n):''}<span class="gx-b ${c}">${t}</span></span>`;
 const GI=(t,hl,n)=>`${n?N(n):''}<span class="gx-in ${hl?'hl':''}">${t}</span>`;
@@ -1103,7 +1103,7 @@ function guideHTML(){return `<div class="gview"><details open><summary>📖 HACC
  <h4 class="gh">快捷鍵</h4>
  <table class="gkeys"><tr><td>Ctrl＋Z</td><td>復原上一步（表格、流程圖都可用）</td></tr><tr><td>Ctrl＋Y</td><td>重做</td></tr><tr><td>Ctrl＋C／Ctrl＋V</td><td>流程圖選取步驟後複製、貼上（連同危害分析內容）</td></tr><tr><td>Delete</td><td>刪除流程圖中選取的項目</td></tr><tr><td>Ctrl＋滾輪</td><td>縮放流程圖</td></tr><tr><td>Esc</td><td>關閉視窗</td></tr></table>
  <details style="margin-top:14px"><summary>更新紀錄</summary><ul style="font-size:14px">
-  <li><b>v25</b>：左側選單可用 ▲▼ 上下移動；預設順序改為產品資訊表 → 加工流程圖 → CCP 判定樹 → 危害分析表 → 重要管制點計畫表 → 食品監測計畫表 → 作業前提方案管制表。</li><li><b>v24</b>：管理計畫書可用 ↑↓ 調整順序，或一鍵「依名稱排序」，上方下拉選單照這個順序顯示。</li><li><b>v23</b>：產品資訊表可新增多頁（每個品項一頁，可填品項名稱，列印時各自換頁）；一般表格不再有內部捲軸，直接整頁往下拉（危害分析、監測計畫等寬表格仍保留）。</li><li><b>v22</b>：流程圖畫布下方和右方永遠多留空白，框可以一直往下、往右拖（列印與匯出時自動裁掉空白）。</li><li><b>v21</b>：HACCP 小組名單下方可顯示「文件編號、版次」，可隱藏或顯示；兩者可分別選靠左／置中／靠右（預設文件編號置中、版次靠右），所有計畫書共用。</li><li><b>v20</b>：HACCP 小組名單改為所有計畫書共用，新增、修改、刪除成員或欄位都會同步到每一本。</li><li><b>v19</b>：瀏覽器分頁改用 Casevoras 圖示，標題改為「HACCP計畫書工作台」。</li><li><b>v18</b>：匯入流程圖時，可自動為還沒有危害分析的步驟新增 B／C／P 三列。</li><li><b>v17</b>：流程圖「依編號自動排列」（匯入時也可自動排列、自動連線）；「清空這本」「清空流程圖」改為有「取消」的確認視窗；最近刪除可全部永久刪除；自訂章節每一段的上移、下移、刪除按鈕加大。</li><li><b>v16</b>：合併儲存格改為真正合併成一格並置中；沒選取時 A－／A＋ 會調整流程圖全部文字；自訂章節的文字與表格可交錯排列；欄位設定改為右側面板並標亮正在改的欄位；判定樹每一題之間都有連線與箭頭。</li><li><b>v15</b>：每一頁下方新增該頁的圖文使用說明（可展開／收合，會記住狀態）；使用說明新增「目錄與章節」「CCP 判定樹」。</li><li><b>v14</b>：流程圖連點兩下直接改文字；拉箭頭拖到附近自動接上；虛線箭頭切換；A－／A＋ 調整字體；新虛線框預設不顯示標題。</li><li><b>v13</b>：每個表格可用「⚙ 欄位設定」新增／刪除／改名欄位、設定上層標題與勾選欄、相同內容合併；判定樹自動編號、加上箭頭；本計畫判定結果可編輯、可加欄位；危害分析可選「B：」代碼或「B 生物性危害：」文字寫法；自訂章節可插入表格；表頭文字置中；畫面上的頁次自動帶入。</li><li><b>v12</b>：改為 Casevoras 工作台版面（左側選單、Logo）；使用說明改為圖文卡片；「匯出備份／匯入備份」改名為「下載備份／從備份還原」。</li>
+  <li><b>v26</b>：修正危害分析表左右捲動時，合併儲存格旁的格子跑位、格線消失的問題。</li><li><b>v25</b>：左側選單可用 ▲▼ 上下移動；預設順序改為產品資訊表 → 加工流程圖 → CCP 判定樹 → 危害分析表 → 重要管制點計畫表 → 食品監測計畫表 → 作業前提方案管制表。</li><li><b>v24</b>：管理計畫書可用 ↑↓ 調整順序，或一鍵「依名稱排序」，上方下拉選單照這個順序顯示。</li><li><b>v23</b>：產品資訊表可新增多頁（每個品項一頁，可填品項名稱，列印時各自換頁）；一般表格不再有內部捲軸，直接整頁往下拉（危害分析、監測計畫等寬表格仍保留）。</li><li><b>v22</b>：流程圖畫布下方和右方永遠多留空白，框可以一直往下、往右拖（列印與匯出時自動裁掉空白）。</li><li><b>v21</b>：HACCP 小組名單下方可顯示「文件編號、版次」，可隱藏或顯示；兩者可分別選靠左／置中／靠右（預設文件編號置中、版次靠右），所有計畫書共用。</li><li><b>v20</b>：HACCP 小組名單改為所有計畫書共用，新增、修改、刪除成員或欄位都會同步到每一本。</li><li><b>v19</b>：瀏覽器分頁改用 Casevoras 圖示，標題改為「HACCP計畫書工作台」。</li><li><b>v18</b>：匯入流程圖時，可自動為還沒有危害分析的步驟新增 B／C／P 三列。</li><li><b>v17</b>：流程圖「依編號自動排列」（匯入時也可自動排列、自動連線）；「清空這本」「清空流程圖」改為有「取消」的確認視窗；最近刪除可全部永久刪除；自訂章節每一段的上移、下移、刪除按鈕加大。</li><li><b>v16</b>：合併儲存格改為真正合併成一格並置中；沒選取時 A－／A＋ 會調整流程圖全部文字；自訂章節的文字與表格可交錯排列；欄位設定改為右側面板並標亮正在改的欄位；判定樹每一題之間都有連線與箭頭。</li><li><b>v15</b>：每一頁下方新增該頁的圖文使用說明（可展開／收合，會記住狀態）；使用說明新增「目錄與章節」「CCP 判定樹」。</li><li><b>v14</b>：流程圖連點兩下直接改文字；拉箭頭拖到附近自動接上；虛線箭頭切換；A－／A＋ 調整字體；新虛線框預設不顯示標題。</li><li><b>v13</b>：每個表格可用「⚙ 欄位設定」新增／刪除／改名欄位、設定上層標題與勾選欄、相同內容合併；判定樹自動編號、加上箭頭；本計畫判定結果可編輯、可加欄位；危害分析可選「B：」代碼或「B 生物性危害：」文字寫法；自訂章節可插入表格；表頭文字置中；畫面上的頁次自動帶入。</li><li><b>v12</b>：改為 Casevoras 工作台版面（左側選單、Logo）；使用說明改為圖文卡片；「匯出備份／匯入備份」改名為「下載備份／從備份還原」。</li>
   <li><b>v11</b>：新增「從範例開始」（虛構的範例產品）。</li>
   <li><b>v10</b>：移除內建範例資料，網頁版只剩空白範本。</li>
   <li><b>v9</b>：每一頁都有表頭、頁次逐頁計算；不再印出瀏覽器的日期與網址；頁首頁尾 6 格自訂。</li>
