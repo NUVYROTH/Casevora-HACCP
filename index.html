@@ -468,10 +468,10 @@ let saveT,hist=[],redoS=[],lastSnap=null;
 function save(){clearTimeout(saveT);saveT=setTimeout(commit,350)}
 function persist(cur){try{localStorage.setItem(pkey(IX.cur),cur);saveShared();const it=IX.list.find(x=>x.id===IX.cur);if(it&&!it.custom)it.name=S.f.prod||'';localStorage.setItem(IDX,JSON.stringify(IX));storeOK=true;stat('已自動儲存 '+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}));refreshPlanSel()}catch(e){storeOK=false;stat('⚠ 瀏覽器不允許儲存，請記得按「下載備份」保存內容')}}
 function commit(){clearTimeout(saveT);const cur=JSON.stringify(S);if(cur===lastSnap)return;if(lastSnap!==null){hist.push(lastSnap);if(hist.length>80)hist.shift();redoS=[]}lastSnap=cur;persist(cur);bgPages()}
-function undoStep(){commit();if(!hist.length){toast('沒有可以復原的動作');return}redoS.push(lastSnap);lastSnap=hist.pop();S=JSON.parse(lastSnap);persist(lastSnap);fsel=null;$('hs').value=S.f.hs||'B';applyPage();renderAll();toast('已復原上一步（Ctrl+Y 重做）')}
-function redoStep(){commit();if(!redoS.length){toast('沒有可以重做的動作');return}hist.push(lastSnap);lastSnap=redoS.pop();S=JSON.parse(lastSnap);persist(lastSnap);fsel=null;$('hs').value=S.f.hs||'B';applyPage();renderAll();toast('已重做')}
+function undoStep(){commit();if(!hist.length){toast('沒有可以復原的動作');return}redoS.push(lastSnap);lastSnap=hist.pop();S=JSON.parse(lastSnap);persist(lastSnap);fsel=null;fms=[];$('hs').value=S.f.hs||'B';applyPage();renderAll();toast('已復原上一步（Ctrl+Y 重做）')}
+function redoStep(){commit();if(!redoS.length){toast('沒有可以重做的動作');return}hist.push(lastSnap);lastSnap=redoS.pop();S=JSON.parse(lastSnap);persist(lastSnap);fsel=null;fms=[];$('hs').value=S.f.hs||'B';applyPage();renderAll();toast('已重做')}
 function refreshPlanSel(){const s=$('planSel');if(!s)return;s.innerHTML=IX.list.map((p,i)=>`<option value="${esc(p.id)}" ${p.id===IX.cur?'selected':''}>${esc(p.name||'未命名產品 '+(i+1))}</option>`).join('')}
-function usePlan(id,data,msg){commit();IX.cur=id;S=data;migrate();hist=[];redoS=[];lastSnap=null;commit();fsel=null;$('hs').value=S.f.hs||'B';applyPage();renderAll();refreshPlanSel();if(location.hash!=='#cover')location.hash='cover';if(msg)toast(msg)}
+function usePlan(id,data,msg){commit();IX.cur=id;S=data;migrate();hist=[];redoS=[];lastSnap=null;commit();fsel=null;fms=[];$('hs').value=S.f.hs||'B';applyPage();renderAll();refreshPlanSel();if(location.hash!=='#cover')location.hash='cover';if(msg)toast(msg)}
 function switchPlan(id){commit();IX.cur=id;const d=load()||defaults();usePlan(id,d,'已切換到「'+(d.f.prod||'未命名產品')+'」')}
 function openPlanNew(){const cur=S.f.prod||'目前這本';
  $('modal').innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-labelledby="pnT"><h3 id="pnT">新增一本 HACCP 計畫書</h3><p class="lead" style="margin:0 0 10px">每一本各自保存，可以從上方的下拉選單切換。</p>
@@ -653,30 +653,34 @@ function flowH(F){return Math.max(600,...F.n.map(n=>{const b=nodeBox(n);return b
 function flowW(F){return Math.max(720,...F.n.map(n=>{const b=nodeBox(n);return b.x+b.w+30}))}
 let fz=1;
 function flowSVG(F,sel,forExport){
+ const ms=forExport?[]:fms;
  const H=flowH(F)+(forExport?0:320),W=flowW(F)+(forExport?0:240),byId=Object.fromEntries(F.n.map(n=>[n.id,n]));
  const T=s=>esc(s);
  let g='',e='',t='';
- F.n.filter(n=>n.kind==='group').forEach(n=>{const lw=n.label?tw(n.label,12,true)+14:0;g+=`<g class="fn" data-id="${n.id}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8" fill="none" stroke="${FC.muted}" stroke-width="1.3" stroke-dasharray="6 4"/>${n.label?`<rect x="${n.x+10}" y="${n.y-8}" width="${lw}" height="16" fill="${FC.card}"/><text x="${n.x+17}" y="${n.y+4}" font-size="12" font-weight="700" fill="${FC.muted}">${T(n.label)}</text>`:''}${!forExport?`<rect class="hit" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" fill="none" stroke="transparent" stroke-width="10"/><rect class="hit" x="${n.x+10}" y="${n.y-8}" width="${lw||20}" height="16" fill="transparent"/>`:''}${sel===n.id&&!forExport?`<rect x="${n.x-3}" y="${n.y-3}" width="${n.w+6}" height="${n.h+6}" fill="none" stroke="${FC.sel}" stroke-width="2"/><rect class="rz" data-id="${n.id}" x="${n.x+n.w-7}" y="${n.y+n.h-7}" width="14" height="14" fill="${FC.sel}"/>`:''}</g>`});
+ F.n.filter(n=>n.kind==='group').forEach(n=>{const lw=n.label?tw(n.label,12,true)+14:0;g+=`<g class="fn" data-id="${n.id}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8" fill="none" stroke="${FC.muted}" stroke-width="1.3" stroke-dasharray="6 4"/>${n.label?`<rect x="${n.x+10}" y="${n.y-8}" width="${lw}" height="16" fill="${FC.card}"/><text x="${n.x+17}" y="${n.y+4}" font-size="12" font-weight="700" fill="${FC.muted}">${T(n.label)}</text>`:''}${!forExport?`<rect class="hit" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" fill="none" stroke="transparent" stroke-width="10"/><rect class="hit" x="${n.x+10}" y="${n.y-8}" width="${lw||20}" height="16" fill="transparent"/>`:''}${(sel===n.id||ms.includes(n.id))&&!forExport?`<rect x="${n.x-3}" y="${n.y-3}" width="${n.w+6}" height="${n.h+6}" fill="none" stroke="${FC.sel}" stroke-width="2"/><rect class="rz" data-id="${n.id}" x="${n.x+n.w-7}" y="${n.y+n.h-7}" width="14" height="14" fill="${FC.sel}"/>`:''}</g>`});
  F.e.forEach(x=>{const a=byId[x.from],b=byId[x.to];if(!a||!b)return;const d=route(nodeBox(a),nodeBox(b));const on=sel===x.id&&!forExport;
   e+=`<g class="fe" data-id="${x.id}">${forExport?'':`<path d="${d}" fill="none" stroke="transparent" stroke-width="12"/>`}<path d="${d}" fill="none" stroke="${on?FC.sel:FC.ink}" stroke-width="${on?2.4:1.4}" ${x.dash?'stroke-dasharray="5 4"':''} marker-end="url(#ah${on?'S':''})"/></g>`});
- F.n.filter(n=>n.kind!=='group').forEach(n=>{const b=nodeBox(n),on=sel===n.id&&!forExport;
+ F.n.filter(n=>n.kind!=='group').forEach(n=>{const b=nodeBox(n),on=(sel===n.id||ms.includes(n.id))&&!forExport;
   if(n.kind==='text'){const fs=tfs(n);t+=`<g class="fn" data-id="${n.id}">${!forExport?`<rect x="${b.x-2}" y="${b.y-2}" width="${b.w+4}" height="${b.h+4}" fill="transparent" ${on?`stroke="${FC.sel}" stroke-width="1.5" stroke-dasharray="3 2"`:''}/>`:''}${lines(n.text).map((l,i)=>`<text x="${b.x+2}" y="${b.y+fs+1+i*(fs+4)}" font-size="${fs}" ${i===0&&(n.red||n.small)?'font-weight="700"':''} fill="${n.red?FC.ccp:FC.ink}">${T(l)}</text>`).join('')}</g>`;return}
   const st=n.type==='ccp'?[FC.ccp,FC.ccpS,2.2]:n.type==='oprp'?[FC.op,FC.opS,1.8]:[FC.ink,FC.card,1.4];
   t+=`<g class="fn" data-id="${n.id}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="5" fill="${st[1]}" stroke="${on?FC.sel:st[0]}" stroke-width="${on?2.6:st[2]}"/><text x="${b.x+b.w/2}" y="${b.y+(sfs(n)+19)/2+sfs(n)*0.36}" text-anchor="middle" font-size="${sfs(n)}" fill="${FC.ink}"><tspan font-weight="700">${T(n.no||'')}</tspan>${n.no?' ':''}${T(n.name||'')}</text>${(n.note||'').trim()?lines(n.note).map((l,i)=>{const nf=Math.round(sfs(n)*0.8*10)/10;return `<text x="${b.x+b.w/2}" y="${b.y+Math.round(sfs(n)+19)+nf*0.45+i*(nf+3.5)}" text-anchor="middle" font-size="${nf}" fill="${FC.muted}">${T(l)}</text>`}).join(''):''}${n.type==='ccp'?`<text x="${b.x+b.w-4}" y="${b.y+10}" text-anchor="end" font-size="8.5" font-weight="700" fill="${FC.ccp}">CCP</text>`:n.type==='oprp'?`<text x="${b.x+b.w-4}" y="${b.y+10}" text-anchor="end" font-size="8.5" font-weight="700" fill="${FC.op}">OPRP</text>`:''}${forExport?'':['t','r','b','l'].map(p=>{const c=p==='t'?[b.x+b.w/2,b.y]:p==='b'?[b.x+b.w/2,b.y+b.h]:p==='l'?[b.x,b.y+b.h/2]:[b.x+b.w,b.y+b.h/2];return `<circle class="port" data-id="${n.id}" cx="${c[0]}" cy="${c[1]}" r="6"/>`}).join('')}</g>`});
  const sz=forExport?`width="${W}" height="${H}"`:`width="${Math.round(W*fz)}" height="${Math.round(H*fz)}" style="width:${Math.round(W*fz)}px"`;
- return `<svg class="fsvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" ${sz} font-family='${FF}'><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${FC.ink}"/></marker><marker id="ahS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${FC.sel}"/></marker></defs><rect width="${W}" height="${H}" fill="${FC.card}"/>${g}${e}${t}<path class="tmp" d="" fill="none" stroke="${FC.port}" stroke-width="1.6" stroke-dasharray="4 3"/><rect class="tmphl" x="0" y="0" width="0" height="0" rx="6" fill="none" stroke="${FC.port}" stroke-width="2.5" stroke-dasharray="5 3"/></svg>`;
+ return `<svg class="fsvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" ${sz} font-family='${FF}'><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${FC.ink}"/></marker><marker id="ahS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${FC.sel}"/></marker></defs><rect width="${W}" height="${H}" fill="${FC.card}"/>${g}${e}${t}<path class="tmp" d="" fill="none" stroke="${FC.port}" stroke-width="1.6" stroke-dasharray="4 3"/><rect class="tmphl" x="0" y="0" width="0" height="0" rx="6" fill="none" stroke="${FC.port}" stroke-width="2.5" stroke-dasharray="5 3"/><rect class="mq" x="0" y="0" width="0" height="0" fill="${FC.port}" fill-opacity=".08" stroke="${FC.port}" stroke-width="1.2" stroke-dasharray="4 3"/></svg>`;
 }
-let fsel=null,fclip=null;
+let fsel=null,fclip=null,fms=[];
+function selNodes(){const F=S.flow;if(fms.length)return F.n.filter(n=>fms.includes(n.id));const n=F.n.find(x=>x.id===fsel);return n?[n]:[]}
+function setMulti(ids){ids=[...new Set(ids)];if(ids.length===1){fsel=ids[0];fms=[]}else{fsel=null;fms=ids}}
 const SNAP=10,sn=v=>Math.round(v/SNAP)*SNAP;
-function flowPanel(){const F=S.flow;const n=F.n.find(x=>x.id===fsel),ed=F.e.find(x=>x.id===fsel);
+function flowPanel(){const F=S.flow;
+ if(fms.length)return `<b>已選取 ${fms.length} 個</b><p class="hint" style="margin:6px 0">拖曳其中任何一個框，全部會一起移動。<br>方向鍵：一起微調位置。<br>Delete：一起刪除。Ctrl+C／Ctrl+V：一起複製貼上。<br>Esc 或點空白處：取消選取。</p><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn" data-act="fSelNone">取消選取</button><button type="button" class="btn" data-act="fDel">刪除選取的 ${fms.length} 個</button></div>`;const n=F.n.find(x=>x.id===fsel),ed=F.e.find(x=>x.id===fsel);
  if(n&&n.kind==='step')return `<b>步驟</b><div class="pf"><label>編號<input class="ed" data-fp="no" value="${esc(n.no)}" maxlength="12"></label><label>名稱<input class="ed" data-fp="name" value="${esc(n.name)}" maxlength="30"></label><label>框內說明（可換行）<textarea class="ed" data-fp="note" rows="2" maxlength="80">${esc(n.note)}</textarea></label><label>類型<select class="ed" data-fp="type"><option value="">一般步驟</option><option value="ccp" ${n.type==='ccp'?'selected':''}>CCP（紅框）</option><option value="oprp" ${n.type==='oprp'?'selected':''}>OPRP（橘框）</option></select></label><label>最小寬度<input class="ed" type="number" min="60" max="400" step="10" data-fp="w" value="${n.w||110}"></label></div><p class="hint">危害分析中連到這個步驟的列：${S.t.ha.filter(r=>(r.steps||[]).includes(n.id)).length} 列</p><button type="button" class="btn" data-act="fDel">刪除這個步驟</button>`;
  if(n&&n.kind==='text')return `<b>文字</b><div class="pf"><label>內容（可換行）<textarea class="ed" data-fp="text" rows="3" maxlength="200">${esc(n.text)}</textarea></label><label><span><input type="checkbox" data-fp="red" ${n.red?'checked':''}> 紅字（CCP 說明）</span></label></div><button type="button" class="btn" data-act="fDel">刪除這段文字</button>`;
  if(n&&n.kind==='group')return `<b>虛線框</b><div class="pf"><label>標題<input class="ed" data-fp="label" value="${esc(n.label||'')}" maxlength="30"></label></div><p class="hint">拖曳右下角的方塊可以改大小。</p><button type="button" class="btn" data-act="fDel">刪除這個虛線框</button>`;
  if(ed){const a=F.n.find(x=>x.id===ed.from),b=F.n.find(x=>x.id===ed.to);return `<b>箭頭</b><p class="hint" style="margin:4px 0">${esc((a&&(a.no+' '+(a.name||'')))||'')} → ${esc((b&&(b.no+' '+(b.name||'')))||'')}</p><div class="pf"><label><span><input type="checkbox" data-fp="dash" ${ed.dash?'checked':''}> 虛線箭頭</span></label></div><button type="button" class="btn" data-act="fDel">刪除這條箭頭</button>`}
- return `<p class="hint" style="margin:0"><b>改文字</b>：在框上連點兩下（或選取後再點一下），直接輸入，按 Enter 完成。<br>點一下框、文字或箭頭，這裡也能編輯。<br>連線：滑鼠移到框上，從藍色小圓點拖到另一個框。<br>快捷鍵：Delete 刪除、Ctrl+C／Ctrl+V 複製貼上、Ctrl+Z 復原、Ctrl+Y 重做。<br>Ctrl+滾輪 縮放流程圖。</p>`;
+ return `<p class="hint" style="margin:0"><b>改文字</b>：在框上連點兩下（或選取後再點一下），直接輸入，按 Enter 完成。<br>點一下框、文字或箭頭，這裡也能編輯。<br>連線：滑鼠移到框上，從藍色小圓點拖到另一個框。<br>快捷鍵：Delete 刪除、Ctrl+C／Ctrl+V 複製貼上、Ctrl+Z 復原、Ctrl+Y 重做。<br>Ctrl+滾輪 縮放流程圖。<br><b>多選一起移動</b>：在空白處拖出範圍框，或按住 Shift 點框；Ctrl+A（或上方「全選」）選取全部。</p>`;
 }
 function flowSec(){return `<h2>加工流程圖　<span data-b="prod"></span></h2>
- <div class="ftools noprint"><button type="button" class="btn pri" data-act="fAdd" data-k="step">＋ 新增步驟</button><button type="button" class="btn" data-act="fAdd" data-k="text">＋ 新增文字</button><button type="button" class="btn" data-act="fAdd" data-k="group">＋ 新增虛線框</button><button type="button" class="btn" data-act="fDash" title="選取箭頭時切換該箭頭；沒選取時設定之後新拉的箭頭">${S.f.flowDash?'新箭頭：虛線 ┅':'新箭頭：實線 ━'}</button><span class="zoom"><button type="button" class="btn" data-act="fFont" data-d="-1" title="沒選取時調整全部；選取時只調整那一個">A－</button><button type="button" class="btn" data-act="fFont" data-d="1" title="沒選取時調整全部；選取時只調整那一個">A＋</button></span><span class="zoom"><button type="button" class="btn" data-act="fZoom" data-z="-1" aria-label="縮小">－</button><span class="stat" id="zlab">${Math.round(fz*100)}%</span><button type="button" class="btn" data-act="fZoom" data-z="1" aria-label="放大">＋</button><button type="button" class="btn" data-act="fZoom" data-z="0">看全部</button></span><button type="button" class="btn" data-act="fArrange" title="1-1、1-2…排成第一行，2-1…第二行，單一編號（4、5、6…）排在中間往下">依編號自動排列</button><button type="button" class="btn" data-act="fReset">清空流程圖</button>${impBtn('flow')}</div>
+ <div class="ftools noprint"><button type="button" class="btn pri" data-act="fAdd" data-k="step">＋ 新增步驟</button><button type="button" class="btn" data-act="fAdd" data-k="text">＋ 新增文字</button><button type="button" class="btn" data-act="fAdd" data-k="group">＋ 新增虛線框</button><button type="button" class="btn" data-act="fAll" title="選取流程圖上全部的框、文字（快捷鍵 Ctrl+A），再拖曳任一個就能一起移動">全選</button><button type="button" class="btn" data-act="fDash" title="選取箭頭時切換該箭頭；沒選取時設定之後新拉的箭頭">${S.f.flowDash?'新箭頭：虛線 ┅':'新箭頭：實線 ━'}</button><span class="zoom"><button type="button" class="btn" data-act="fFont" data-d="-1" title="沒選取時調整全部；選取時只調整那一個">A－</button><button type="button" class="btn" data-act="fFont" data-d="1" title="沒選取時調整全部；選取時只調整那一個">A＋</button></span><span class="zoom"><button type="button" class="btn" data-act="fZoom" data-z="-1" aria-label="縮小">－</button><span class="stat" id="zlab">${Math.round(fz*100)}%</span><button type="button" class="btn" data-act="fZoom" data-z="1" aria-label="放大">＋</button><button type="button" class="btn" data-act="fZoom" data-z="0">看全部</button></span><button type="button" class="btn" data-act="fArrange" title="1-1、1-2…排成第一行，2-1…第二行，單一編號（4、5、6…）排在中間往下">依編號自動排列</button><button type="button" class="btn" data-act="fReset">清空流程圖</button>${impBtn('flow')}</div>
  <div class="fgrid"><div class="fwrap" id="fwrap">${flowSVG(S.flow,fsel)}</div><aside class="fpanel noprint" id="fpanel">${flowPanel()}</aside></div>`}
 function redrawFlow(keepPanel){const w=$('fwrap');if(!w)return;w.innerHTML=flowSVG(S.flow,fsel);if(!keepPanel&&$('fpanel'))$('fpanel').innerHTML=flowPanel();const z=$('zlab');if(z)z.textContent=Math.round(fz*100)+'%'}
 function setZoom(z,cx,cy){const w=$('fwrap');if(!w)return;const old=fz;fz=Math.max(.3,Math.min(2.5,z));if(old===fz)return;
@@ -693,39 +697,57 @@ document.addEventListener('pointerdown',e=>{const w=e.target.closest&&e.target.c
  const rz=e.target.closest('.rz');
  if(rz){e.preventDefault();const n=F.n.find(x=>x.id===rz.dataset.id);drag={mode:'resize',n,ox:pt.x-n.w,oy:pt.y-n.h};return}
  const fe=e.target.closest('.fe');
- if(fe){fsel=fe.dataset.id;redrawFlow();return}
+ if(fe){fms=[];fsel=fe.dataset.id;redrawFlow();return}
  const fn=e.target.closest('.fn');
- if(fn){e.preventDefault();const n=F.n.find(x=>x.id===fn.dataset.id);const was=fsel===n.id;fsel=n.id;drag={mode:'move',n,ox:pt.x-n.x,oy:pt.y-n.y,moved:false,was};if(!was)redrawFlow();return}
- fsel=null;redrawFlow();
+ if(fn){e.preventDefault();const n=F.n.find(x=>x.id===fn.dataset.id);
+  if(e.shiftKey||e.ctrlKey||e.metaKey){const cur=fms.length?fms.slice():(fsel&&F.n.some(x=>x.id===fsel)?[fsel]:[]);const i=cur.indexOf(n.id);if(i>=0)cur.splice(i,1);else cur.push(n.id);if(cur.length)setMulti(cur);else{fsel=null;fms=[]}redrawFlow();return}
+  if(fms.includes(n.id)){drag={mode:'mmove',sx:pt.x,sy:pt.y,orig:selNodes().map(x=>[x,x.x,x.y]),moved:false};return}
+  fms=[];const was=fsel===n.id;fsel=n.id;drag={mode:'move',n,ox:pt.x-n.x,oy:pt.y-n.y,moved:false,was};if(!was)redrawFlow();return}
+ if(e.pointerType==='touch'){fsel=null;fms=[];redrawFlow();return}e.preventDefault();drag={mode:'box',sx:pt.x,sy:pt.y,add:e.shiftKey||e.ctrlKey||e.metaKey};
 });
 document.addEventListener('pointermove',e=>{if(!drag)return;{const w=$('fwrap'),r=w.getBoundingClientRect();if(e.clientY>r.bottom-30)w.scrollTop+=14;else if(e.clientY<r.top+30)w.scrollTop-=14;if(e.clientX>r.right-30)w.scrollLeft+=14;else if(e.clientX<r.left+30)w.scrollLeft-=14}const pt=svgPt(e);
  if(drag.mode==='move'){const nx=Math.max(0,sn(pt.x-drag.ox)),ny=Math.max(0,sn(pt.y-drag.oy));if(nx!==drag.n.x||ny!==drag.n.y){drag.n.x=nx;drag.n.y=ny;drag.moved=true;redrawFlow(true)}}
+ else if(drag.mode==='mmove'){let dx=sn(pt.x-drag.sx),dy=sn(pt.y-drag.sy);dx=Math.max(dx,-Math.min(...drag.orig.map(o=>o[1])));dy=Math.max(dy,-Math.min(...drag.orig.map(o=>o[2])));if(dx!==drag.dx||dy!==drag.dy){drag.dx=dx;drag.dy=dy;drag.orig.forEach(o=>{o[0].x=o[1]+dx;o[0].y=o[2]+dy});drag.moved=true;redrawFlow(true)}}
+ else if(drag.mode==='box'){const m=$('fwrap').querySelector('.mq');if(m){m.setAttribute('x',Math.min(pt.x,drag.sx));m.setAttribute('y',Math.min(pt.y,drag.sy));m.setAttribute('width',Math.abs(pt.x-drag.sx));m.setAttribute('height',Math.abs(pt.y-drag.sy))}drag.ex=pt.x;drag.ey=pt.y}
  else if(drag.mode==='resize'){drag.n.w=Math.max(60,sn(pt.x-drag.ox));drag.n.h=Math.max(40,sn(pt.y-drag.oy));redrawFlow(true)}
  else if(drag.mode==='link'){const p=$('fwrap').querySelector('.tmp');const tg=nearNode(pt,drag.from);const hl=$('fwrap').querySelector('.tmphl');drag.tgt=tg;if(tg){const b=nodeBox(tg);hl.setAttribute('x',b.x-4);hl.setAttribute('y',b.y-4);hl.setAttribute('width',b.w+8);hl.setAttribute('height',b.h+8);if(p)p.setAttribute('d',`M${drag.sx},${drag.sy} L${b.x+b.w/2},${b.y+b.h/2}`)}else{hl.setAttribute('width',0);if(p)p.setAttribute('d',`M${drag.sx},${drag.sy} L${pt.x},${pt.y}`)}}
 });
 document.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;
  if(d.mode==='link'){const el=document.elementFromPoint(e.clientX,e.clientY);const fn=el&&el.closest&&el.closest('#fwrap .fn');const F=S.flow;
   const tgt=(fn&&F.n.find(x=>x.id===fn.dataset.id&&x.kind!=='group'))||d.tgt||nearNode(svgPt(e),d.from);
-  if(tgt&&tgt.id!==d.from&&tgt.kind!=='group'&&!F.e.some(x=>x.from===d.from&&x.to===tgt.id)){const ne={id:'e'+(F.seq++),from:d.from,to:tgt.id,dash:!!S.f.flowDash};F.e.push(ne);fsel=ne.id;save();toast('已新增箭頭')}
+  if(tgt&&tgt.id!==d.from&&tgt.kind!=='group'&&!F.e.some(x=>x.from===d.from&&x.to===tgt.id)){const ne={id:'e'+(F.seq++),from:d.from,to:tgt.id,dash:!!S.f.flowDash};F.e.push(ne);fms=[];fsel=ne.id;save();toast('已新增箭頭')}
   redrawFlow();return}
+ if(d.mode==='box'){const F=S.flow;const x0=Math.min(d.sx,d.ex??d.sx),x1=Math.max(d.sx,d.ex??d.sx),y0=Math.min(d.sy,d.ey??d.sy),y1=Math.max(d.sy,d.ey??d.sy);
+  if(x1-x0<4&&y1-y0<4){if(!d.add){fsel=null;fms=[]}redrawFlow();return}
+  const hit=F.n.filter(n=>{const b=nodeBox(n);return n.kind==='group'?(b.x>=x0&&b.y>=y0&&b.x+b.w<=x1&&b.y+b.h<=y1):(b.x<x1&&b.x+b.w>x0&&b.y<y1&&b.y+b.h>y0)}).map(n=>n.id);
+  const base=d.add?(fms.length?fms:(fsel&&F.n.some(x=>x.id===fsel)?[fsel]:[])):[];const ids=base.concat(hit);if(ids.length)setMulti(ids);else{fsel=null;fms=[]}redrawFlow();if(fms.length)toast(`已選取 ${fms.length} 個，拖曳其中任一個可一起移動`);return}
  if(d.moved||d.mode==='resize')save();
  else if(d.mode==='move'&&d.was)startInline(d.n);
 });
-document.addEventListener('dblclick',e=>{const fn=e.target.closest&&e.target.closest('#fwrap .fn');if(!fn)return;const n=S.flow.n.find(x=>x.id===fn.dataset.id);if(n){fsel=n.id;startInline(n)}});
+document.addEventListener('dblclick',e=>{const fn=e.target.closest&&e.target.closest('#fwrap .fn');if(!fn)return;const n=S.flow.n.find(x=>x.id===fn.dataset.id);if(n){fms=[];fsel=n.id;startInline(n)}});
 const typing=()=>{const a=document.activeElement;return a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT'||a.isContentEditable)};
 const onFlow=()=>$('s-flow')&&!$('s-flow').hidden&&$('modal').hidden;
 document.addEventListener('keydown',e=>{
  const mod=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
  if(mod&&(k==='z'||k==='y')&&!typing()&&$('modal').hidden){e.preventDefault();(k==='y'||e.shiftKey)?redoStep():undoStep();return}
  if(!onFlow()||typing())return;
- if(fsel&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();flowDelete();return}
+ if(mod&&k==='a'){e.preventDefault();flowSelAll();return}
+ if(e.key==='Escape'&&(fms.length||fsel)){fsel=null;fms=[];redrawFlow();return}
+ if((fsel||fms.length)&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();flowDelete();return}
+ if(e.key.startsWith('Arrow')&&!mod){const ns=selNodes();if(ns.length){e.preventDefault();const st=e.shiftKey?1:SNAP;let dx=e.key==='ArrowLeft'?-st:e.key==='ArrowRight'?st:0,dy=e.key==='ArrowUp'?-st:e.key==='ArrowDown'?st:0;dx=Math.max(dx,-Math.min(...ns.map(n=>n.x)));dy=Math.max(dy,-Math.min(...ns.map(n=>n.y)));if(dx||dy){ns.forEach(n=>{n.x+=dx;n.y+=dy});save();redrawFlow(true)}return}}
+ if(mod&&k==='c'&&fms.length){const ns=selNodes(),ids=ns.map(n=>n.id);fclip={multi:ns.map(n=>({node:JSON.parse(JSON.stringify(n)),rows:S.t.ha.filter(r=>(r.steps||[]).length===1&&r.steps[0]===n.id).map(r=>JSON.parse(JSON.stringify(r)))})),edges:S.flow.e.filter(x=>ids.includes(x.from)&&ids.includes(x.to)).map(x=>({...x}))};toast(`已複製 ${ns.length} 個`);e.preventDefault();return}
  if(mod&&k==='c'&&fsel){const n=S.flow.n.find(x=>x.id===fsel);if(n){fclip={node:JSON.parse(JSON.stringify(n)),rows:S.t.ha.filter(r=>(r.steps||[]).length===1&&r.steps[0]===n.id).map(r=>JSON.parse(JSON.stringify(r)))};toast('已複製'+(n.kind==='step'?'步驟 '+(n.no||''):''));e.preventDefault()}return}
  if(mod&&k==='v'&&fclip){e.preventDefault();flowPaste()}
 });
-function flowPaste(){const F=S.flow;const n=JSON.parse(JSON.stringify(fclip.node));n.id='n'+(F.seq++);n.x+=30;n.y+=30;F.n.push(n);fclip.node.x+=30;fclip.node.y+=30;
+function flowSelAll(){const F=S.flow;if(!F.n.length){toast('流程圖還是空的');return}setMulti(F.n.map(n=>n.id));redrawFlow();toast(`已全選 ${F.n.length} 個，拖曳其中任一個可一起移動`)}
+function flowPaste(){const F=S.flow;
+ if(fclip.multi){const map={};const ids=[];let rc=0;fclip.multi.forEach(c=>{const n=JSON.parse(JSON.stringify(c.node));n.id='n'+(F.seq++);n.x+=30;n.y+=30;map[c.node.id]=n.id;F.n.push(n);ids.push(n.id);c.node.x+=30;c.node.y+=30;if(n.kind==='step'){const rows=c.rows.length?c.rows.map(r=>({...JSON.parse(JSON.stringify(r)),steps:[n.id]})):haBlankRows(n.id);rc+=rows.length;S.t.ha.push(...rows)}});
+  fclip.edges.forEach(x=>{if(map[x.from]&&map[x.to])F.e.push({...x,id:'e'+(F.seq++),from:map[x.from],to:map[x.to]})});
+  sortHA();setMulti(ids);save();redrawFlow();markHA();toast(`已貼上 ${ids.length} 個${rc?'，危害分析新增 '+rc+' 列':''}`);return}const n=JSON.parse(JSON.stringify(fclip.node));n.id='n'+(F.seq++);n.x+=30;n.y+=30;F.n.push(n);fclip.node.x+=30;fclip.node.y+=30;
  if(n.kind==='step'){const rows=fclip.rows.length?fclip.rows.map(r=>({...JSON.parse(JSON.stringify(r)),steps:[n.id]})):haBlankRows(n.id);S.t.ha.push(...rows);sortHA()}
  fsel=n.id;save();redrawFlow();markHA();toast(n.kind==='step'?`已貼上步驟${fclip.rows.length?'，並複製了危害分析 '+fclip.rows.length+' 列':'，危害分析已新增 3 列'}`:'已貼上')}
-function flowDelete(){const F=S.flow;const n=F.n.find(x=>x.id===fsel);
+function flowDelete(){const F=S.flow;
+ if(fms.length){const ns=selNodes();const ids=ns.map(n=>n.id);const linked=S.t.ha.filter(r=>(r.steps||[]).some(id=>ids.includes(id))).length;ns.forEach(n=>binAdd({k:'node',node:JSON.parse(JSON.stringify(n)),edges:F.e.filter(x=>x.from===n.id||x.to===n.id).map(x=>({...x}))}));F.n=F.n.filter(x=>!ids.includes(x.id));F.e=F.e.filter(x=>!ids.includes(x.from)&&!ids.includes(x.to));fms=[];fsel=null;save();redrawFlow();markHA();toast(`已刪除 ${ids.length} 個${linked?`（危害分析有 ${linked} 列連到它們，已標紅提醒）`:''}　Ctrl+Z 可復原`);return}const n=F.n.find(x=>x.id===fsel);
  const linked=n?S.t.ha.filter(r=>(r.steps||[]).includes(n.id)).length:0;
  if(n){binAdd({k:'node',node:JSON.parse(JSON.stringify(n)),edges:F.e.filter(x=>x.from===n.id||x.to===n.id).map(x=>({...x}))});F.n=F.n.filter(x=>x!==n);F.e=F.e.filter(x=>x.from!==n.id&&x.to!==n.id)}else{const ed=F.e.find(x=>x.id===fsel);if(ed)binAdd({k:'edge',edge:{...ed}});F.e=F.e.filter(x=>x.id!==fsel)}
  fsel=null;save();redrawFlow();markHA();toast((n?'已刪除'+(n.kind==='step'?'步驟 '+(n.no||''):n.kind==='text'?'文字':'虛線框'):'已刪除箭頭')+(linked?`（危害分析有 ${linked} 列連到它，已標紅提醒）`:'')+'　可到「最近刪除」還原')}
@@ -771,7 +793,7 @@ function flowAdd(kind){const F=S.flow;const w=$('fwrap');
  const vx=w?(w.scrollLeft/fz):0,vy=w?(w.scrollTop/fz):0,vw=w?w.clientWidth/fz:700;
  const n=kind==='step'?{id:'n'+(F.seq++),kind,x:sn(vx+Math.max(20,vw-180)),y:sn(vy+30),w:110,no:'',name:'新步驟',note:'',type:''}:kind==='text'?{id:'n'+(F.seq++),kind,x:sn(vx+Math.max(20,vw-200)),y:sn(vy+30),text:'說明文字'}:{id:'n'+(F.seq++),kind,x:sn(vx+40),y:sn(vy+40),w:300,h:160,label:''};
  if(kind==='step'){const nums=F.n.filter(x=>x.kind==='step').map(x=>parseInt(x.no)).filter(x=>!isNaN(x));n.no=String((nums.length?Math.max(...nums):0)+1);S.t.ha.push(...haBlankRows(n.id));sortHA()}
- F.n.push(n);fsel=n.id;save();redrawFlow();markHA();if(kind==='step')toast(`已新增步驟 ${n.no}，危害分析也自動新增了 B／C／P 三列`);
+ F.n.push(n);fms=[];fsel=n.id;save();redrawFlow();markHA();if(kind==='step')toast(`已新增步驟 ${n.no}，危害分析也自動新增了 B／C／P 三列`);
  const f=$('fpanel')&&$('fpanel').querySelector('[data-fp=name],[data-fp=text],[data-fp=label]');if(f){f.focus();f.select()}}
 // ===== HA <-> flow linkage =====
 const natKey=no=>String(no||'').split(/[^0-9]+/).filter(Boolean).map(x=>x.padStart(4,'0')).join('.');
@@ -1057,7 +1079,7 @@ function confirmImport(sec,fname,res){
 }
 
 // ===== 使用說明（圖文卡片；每次更新功能時同步更新 GUIDE_VER、卡片與更新紀錄）=====
-const GUIDE_VER='v27 · 2026-12-17';
+const GUIDE_VER='v28 · 2026-12-17';
 const N=n=>`<span class="gx-n">${n}</span>`;
 const GB=(t,c='',n)=>`<span class="gx-bn">${n?N(n):''}<span class="gx-b ${c}">${t}</span></span>`;
 const GI=(t,hl,n)=>`${n?N(n):''}<span class="gx-in ${hl?'hl':''}">${t}</span>`;
@@ -1226,6 +1248,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(act==='export')return openExport();
  if(act==='fAdd')return flowAdd(b.dataset.k);
  if(act==='fArrange'){const n=autoArrange(S.flow,false);if(!n){toast('流程圖沒有帶編號的步驟');return}save();redrawFlow();toast(`已依編號排好 ${n} 個步驟（Ctrl+Z 可復原）`);return}
+ if(act==='fAll')return flowSelAll();
+ if(act==='fSelNone'){fsel=null;fms=[];redrawFlow();return}
+ if(act==='fFont'&&fms.length){const d=+b.dataset.d;let c=0;selNodes().forEach(x=>{if(x.kind==='group')return;const cur=x.kind==='text'?tfs(x):sfs(x);x.fs=Math.max(9,Math.min(28,cur+d));c++});save();redrawFlow();toast(`已調整選取的 ${c} 個字體`);return}
  if(act==='fFont'){const n=S.flow.n.find(x=>x.id===fsel);if(!n||n.kind==='group'){const d=+b.dataset.d;let c=0;S.flow.n.forEach(x=>{if(x.kind==='group')return;const cur=x.kind==='text'?tfs(x):sfs(x);x.fs=Math.max(9,Math.min(28,cur+d));c++});if(!c){toast('流程圖還沒有框或文字');return}save();redrawFlow();toast(`已調整全部 ${c} 個框和文字的字體（只要改一個的話，先點選那一個）`);return}const cur=n.kind==='text'?tfs(n):sfs(n);n.fs=Math.max(9,Math.min(28,cur+(+b.dataset.d)));save();redrawFlow();toast('字體大小：'+n.fs);return}
  if(act==='fDash'){const ed=S.flow.e.find(x=>x.id===fsel);if(ed){ed.dash=!ed.dash;save();redrawFlow();toast(ed.dash?'這條箭頭改成虛線':'這條箭頭改成實線');return}S.f.flowDash=!S.f.flowDash;save();b.textContent=S.f.flowDash?'新箭頭：虛線 ┅':'新箭頭：實線 ━';toast(S.f.flowDash?'之後新拉的箭頭都是虛線':'之後新拉的箭頭都是實線');return}
  if(act==='fZoom'){const z=+b.dataset.z;if(z===0)zoomFit();else setZoom(fz*(z>0?1.2:1/1.2));return}
