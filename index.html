@@ -747,7 +747,7 @@ function flowPaste(){const F=S.flow;
  if(n.kind==='step'){const rows=fclip.rows.length?fclip.rows.map(r=>({...JSON.parse(JSON.stringify(r)),steps:[n.id]})):haBlankRows(n.id);S.t.ha.push(...rows);sortHA()}
  fsel=n.id;save();redrawFlow();markHA();toast(n.kind==='step'?`已貼上步驟${fclip.rows.length?'，並複製了危害分析 '+fclip.rows.length+' 列':'，危害分析已新增 3 列'}`:'已貼上')}
 function flowDelete(){const F=S.flow;
- if(fms.length){const ns=selNodes();const ids=ns.map(n=>n.id);const tk=haTake(ids);const linked=tk.rows.length;ns.forEach((n,j)=>binAdd({k:'node',node:JSON.parse(JSON.stringify(n)),edges:F.e.filter(x=>x.from===n.id||x.to===n.id).map(x=>({...x})),...(j===0?tk:{})}));F.n=F.n.filter(x=>!ids.includes(x.id));F.e=F.e.filter(x=>!ids.includes(x.from)&&!ids.includes(x.to));fms=[];fsel=null;save();redrawFlow();markHA();toast(`已刪除 ${ids.length} 個${linked?`，危害分析 ${linked} 列也一起移到「最近刪除」`:''}　Ctrl+Z 可復原`);return}const n=F.n.find(x=>x.id===fsel);
+ if(fms.length){const ns=selNodes();const ids=ns.map(n=>n.id);let linked=0;ns.forEach(n=>{const tk=haTake([n.id]);linked+=tk.rows.length;binAdd({k:'node',node:JSON.parse(JSON.stringify(n)),edges:F.e.filter(x=>x.from===n.id||x.to===n.id).map(x=>({...x})),...tk})});F.n=F.n.filter(x=>!ids.includes(x.id));F.e=F.e.filter(x=>!ids.includes(x.from)&&!ids.includes(x.to));fms=[];fsel=null;save();redrawFlow();markHA();toast(`已刪除 ${ids.length} 個${linked?`，危害分析 ${linked} 列也一起移到「最近刪除」`:''}　Ctrl+Z 可復原`);return}const n=F.n.find(x=>x.id===fsel);
  const tk=n?haTake([n.id]):{rows:[],part:[]};const linked=tk.rows.length;
  if(n){binAdd({k:'node',node:JSON.parse(JSON.stringify(n)),edges:F.e.filter(x=>x.from===n.id||x.to===n.id).map(x=>({...x})),...tk});F.n=F.n.filter(x=>x!==n);F.e=F.e.filter(x=>x.from!==n.id&&x.to!==n.id)}else{const ed=F.e.find(x=>x.id===fsel);if(ed)binAdd({k:'edge',edge:{...ed}});F.e=F.e.filter(x=>x.id!==fsel)}
  fsel=null;save();redrawFlow();markHA();toast((n?'已刪除'+(n.kind==='step'?'步驟 '+(n.no||''):n.kind==='text'?'文字':'虛線框'):'已刪除箭頭')+(linked?`，危害分析 ${linked} 列也一起移到「最近刪除」`:'')+'　可到「最近刪除」還原')}
@@ -803,7 +803,9 @@ function haTake(ids){const set=new Set(ids),rows=[],part=[];
  if(rows.length){const drop=new Set(rows.map(x=>x.i));S.t.ha=S.t.ha.filter((r,i)=>!drop.has(i))}
  return {rows,part}}
 function haPut(x){const have=new Set(S.flow.n.map(n=>n.id));let n=0;
- (x.part||[]).forEach(p=>{const r=S.t.ha.find(y=>y.rid===p.rid);if(!r)return;r.steps=[...new Set([...(r.steps||[]),...p.ids.filter(id=>have.has(id))])]});
+ (x.part||[]).forEach(p=>{const ok=p.ids.filter(id=>have.has(id));let r=S.t.ha.find(y=>y.rid===p.rid);
+  if(!r){(S.bin||[]).forEach(b=>{if(b===x)return;(b.rows||[]).forEach(o=>{if(o.row&&o.row.rid===p.rid)r=o.row});if(b.k==='row'&&b.row&&b.row.rid===p.rid)r=b.row});if(r){r.steps=[...new Set([...p.ids,...(r.steps||[])])];return}}
+  if(!r)return;r.steps=[...new Set([...(r.steps||[]),...ok])]});
  (x.rows||[]).slice().sort((a,b)=>a.i-b.i).forEach(o=>{const r=o.row;r.steps=(r.steps||[]).filter(id=>have.has(id));S.t.ha.splice(Math.min(o.i,S.t.ha.length),0,r);n++});
  if(n||(x.part||[]).length)sortHA();return n}
 const haOrphans=()=>{const have=new Set(S.flow.n.map(n=>n.id));return S.t.ha.filter(r=>(r.steps||[]).length&&r.steps.some(id=>!have.has(id)))};
