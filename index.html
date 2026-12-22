@@ -645,8 +645,8 @@ function route(a,b){
  const ov=(p0,p1,q0,q1)=>[Math.max(p0,q0),Math.min(p1,q1)];
  const pick=(o,s,t)=>s>=o[0]+6&&s<=o[1]-6?s:t>=o[0]+6&&t<=o[1]-6?t:(o[0]+o[1])/2;
  if(b.y>=a.y+a.h+8||b.y+b.h<=a.y-8){const down=b.y>=a.y+a.h+8;const sy=down?a.y+a.h:a.y,ty=down?b.y:b.y+b.h;
-  const o=ov(a.x,a.x+a.w,b.x,b.x+b.w);if(o[1]-o[0]>=16){const x=pick(o,ax,bx);return `M${x},${sy} V${ty}`}
-  const my=down?ty-16:ty+16;return `M${ax},${sy} V${my} H${bx} V${ty}`}
+  if(Math.abs(ax-bx)<=4){const x=Math.abs(ax-bx)<1?ax:Math.round((ax+bx)/2);return `M${x},${sy} V${ty}`}
+  const my=down?Math.max((sy+ty)/2,ty-16):Math.min((sy+ty)/2,ty+16);return `M${ax},${sy} V${my} H${bx} V${ty}`}
  const right=bx>=ax,sx=right?a.x+a.w:a.x,tx=right?b.x:b.x+b.w;
  const o=ov(a.y,a.y+a.h,b.y,b.y+b.h);if(o[1]-o[0]>=12){const y=pick(o,ay,by);return `M${sx},${y} H${tx}`}
  const mx=(sx+tx)/2;return `M${sx},${ay} H${mx} V${by} H${tx}`;
@@ -785,7 +785,7 @@ function autoArrange(F,connect){const steps=F.n.filter(n=>n.kind==='step'&&n.no)
  const byId=Object.fromEntries(F.n.map(n=>[n.id,n]));const col={};
  const preds=s=>F.e.filter(e=>e.to===s.id).map(e=>byId[e.from]).filter(q=>q&&col[q.id]!==undefined);
  majors.forEach(M=>{const g=steps.filter(s=>parse(s.no).maj===M).sort((a,b)=>(parse(a.no).min||0)-(parse(b.no).min||0));const single=g.find(s=>parse(s.no).min===null);const mins=g.filter(s=>s!==single);
-  if(single){const ps=preds(single),sg=ps.filter(q=>parse(q.no).min===null),cs=ps.map(q=>col[q.id]);
+  if(single){const ps=preds(single),sg=ps.filter(q=>parse(q.no).min===null),top=Math.max(...ps.map(q=>parse(q.no).maj)),cs=ps.filter(q=>parse(q.no).maj===top).map(q=>col[q.id]);
    col[single.id]=sg.length?col[sg[0].id]:cs.length?(Math.min(...cs)+Math.max(...cs))/2:(maxMin+1)/2;mins.forEach((s,i)=>col[s.id]=col[single.id]+i+1)}
   else{const used=new Set();mins.forEach(s=>{const ps=preds(s).filter(q=>parse(q.no).min!==null);let c=ps.length===1?col[ps[0].id]:parse(s.no).min;if(used.has(c))c=parse(s.no).min;used.add(c);col[s.id]=c})}});
  // Same width for every box in a column, so the boxes and arrows line up down the middle.
@@ -1108,7 +1108,7 @@ function confirmImport(sec,fname,res){
 }
 
 // ===== 使用說明（圖文卡片；每次更新功能時同步更新 GUIDE_VER、卡片與更新紀錄）=====
-const GUIDE_VER='v30 · 2026-12-22';
+const GUIDE_VER='v31 · 2026-12-22';
 const N=n=>`<span class="gx-n">${n}</span>`;
 const GB=(t,c='',n)=>`<span class="gx-bn">${n?N(n):''}<span class="gx-b ${c}">${t}</span></span>`;
 const GI=(t,hl,n)=>`${n?N(n):''}<span class="gx-in ${hl?'hl':''}">${t}</span>`;
@@ -1154,7 +1154,7 @@ function guideHTML(){return `<div class="gview"><details open><summary>📖 HACC
  <h4 class="gh">快捷鍵</h4>
  <table class="gkeys"><tr><td>Ctrl＋Z</td><td>復原上一步（表格、流程圖都可用）</td></tr><tr><td>Ctrl＋Y</td><td>重做</td></tr><tr><td>Ctrl＋C／Ctrl＋V</td><td>流程圖選取步驟後複製、貼上（連同危害分析內容）</td></tr><tr><td>Delete</td><td>刪除流程圖中選取的項目</td></tr><tr><td>Ctrl＋滾輪</td><td>縮放流程圖</td></tr><tr><td>Esc</td><td>關閉視窗</td></tr></table>
  <details style="margin-top:14px"><summary>更新紀錄</summary><ul style="font-size:14px">
-  <li><b>v30</b>：「依編號自動排列」會照箭頭排欄位（例如 3-2 接在 2-3 下面），同一欄的框寬度一致、中線對齊，箭頭都走直線。</li><li><b>v29</b>：流程圖刪除步驟時，危害分析裡連到它的 B／C／P 列會一起刪掉；清空、匯入流程圖也一樣，打開頁面時會自動清掉對應步驟已不存在的列。刪掉的列都可到「最近刪除」還原。</li><li><b>v26</b>：修正危害分析表左右捲動時，合併儲存格旁的格子跑位、格線消失的問題。</li><li><b>v25</b>：左側選單可用 ▲▼ 上下移動；預設順序改為產品資訊表 → 加工流程圖 → CCP 判定樹 → 危害分析表 → 重要管制點計畫表 → 食品監測計畫表 → 作業前提方案管制表。</li><li><b>v24</b>：管理計畫書可用 ↑↓ 調整順序，或一鍵「依名稱排序」，上方下拉選單照這個順序顯示。</li><li><b>v23</b>：產品資訊表可新增多頁（每個品項一頁，可填品項名稱，列印時各自換頁）；一般表格不再有內部捲軸，直接整頁往下拉（危害分析、監測計畫等寬表格仍保留）。</li><li><b>v22</b>：流程圖畫布下方和右方永遠多留空白，框可以一直往下、往右拖（列印與匯出時自動裁掉空白）。</li><li><b>v21</b>：HACCP 小組名單下方可顯示「文件編號、版次」，可隱藏或顯示；兩者可分別選靠左／置中／靠右（預設文件編號置中、版次靠右），所有計畫書共用。</li><li><b>v20</b>：HACCP 小組名單改為所有計畫書共用，新增、修改、刪除成員或欄位都會同步到每一本。</li><li><b>v19</b>：瀏覽器分頁改用 Casevoras 圖示，標題改為「HACCP計畫書工作台」。</li><li><b>v18</b>：匯入流程圖時，可自動為還沒有危害分析的步驟新增 B／C／P 三列。</li><li><b>v17</b>：流程圖「依編號自動排列」（匯入時也可自動排列、自動連線）；「清空這本」「清空流程圖」改為有「取消」的確認視窗；最近刪除可全部永久刪除；自訂章節每一段的上移、下移、刪除按鈕加大。</li><li><b>v16</b>：合併儲存格改為真正合併成一格並置中；沒選取時 A－／A＋ 會調整流程圖全部文字；自訂章節的文字與表格可交錯排列；欄位設定改為右側面板並標亮正在改的欄位；判定樹每一題之間都有連線與箭頭。</li><li><b>v15</b>：每一頁下方新增該頁的圖文使用說明（可展開／收合，會記住狀態）；使用說明新增「目錄與章節」「CCP 判定樹」。</li><li><b>v14</b>：流程圖連點兩下直接改文字；拉箭頭拖到附近自動接上；虛線箭頭切換；A－／A＋ 調整字體；新虛線框預設不顯示標題。</li><li><b>v13</b>：每個表格可用「⚙ 欄位設定」新增／刪除／改名欄位、設定上層標題與勾選欄、相同內容合併；判定樹自動編號、加上箭頭；本計畫判定結果可編輯、可加欄位；危害分析可選「B：」代碼或「B 生物性危害：」文字寫法；自訂章節可插入表格；表頭文字置中；畫面上的頁次自動帶入。</li><li><b>v12</b>：改為 Casevoras 工作台版面（左側選單、Logo）；使用說明改為圖文卡片；「匯出備份／匯入備份」改名為「下載備份／從備份還原」。</li>
+  <li><b>v31</b>：箭頭一律從上面框的中間出來、落在下面框的中間（沒對齊時用折線）；自動排列時，多條線匯入的框會對齊正上方那一個步驟。</li><li><b>v30</b>：「依編號自動排列」會照箭頭排欄位（例如 3-2 接在 2-3 下面），同一欄的框寬度一致、中線對齊，箭頭都走直線。</li><li><b>v29</b>：流程圖刪除步驟時，危害分析裡連到它的 B／C／P 列會一起刪掉；清空、匯入流程圖也一樣，打開頁面時會自動清掉對應步驟已不存在的列。刪掉的列都可到「最近刪除」還原。</li><li><b>v26</b>：修正危害分析表左右捲動時，合併儲存格旁的格子跑位、格線消失的問題。</li><li><b>v25</b>：左側選單可用 ▲▼ 上下移動；預設順序改為產品資訊表 → 加工流程圖 → CCP 判定樹 → 危害分析表 → 重要管制點計畫表 → 食品監測計畫表 → 作業前提方案管制表。</li><li><b>v24</b>：管理計畫書可用 ↑↓ 調整順序，或一鍵「依名稱排序」，上方下拉選單照這個順序顯示。</li><li><b>v23</b>：產品資訊表可新增多頁（每個品項一頁，可填品項名稱，列印時各自換頁）；一般表格不再有內部捲軸，直接整頁往下拉（危害分析、監測計畫等寬表格仍保留）。</li><li><b>v22</b>：流程圖畫布下方和右方永遠多留空白，框可以一直往下、往右拖（列印與匯出時自動裁掉空白）。</li><li><b>v21</b>：HACCP 小組名單下方可顯示「文件編號、版次」，可隱藏或顯示；兩者可分別選靠左／置中／靠右（預設文件編號置中、版次靠右），所有計畫書共用。</li><li><b>v20</b>：HACCP 小組名單改為所有計畫書共用，新增、修改、刪除成員或欄位都會同步到每一本。</li><li><b>v19</b>：瀏覽器分頁改用 Casevoras 圖示，標題改為「HACCP計畫書工作台」。</li><li><b>v18</b>：匯入流程圖時，可自動為還沒有危害分析的步驟新增 B／C／P 三列。</li><li><b>v17</b>：流程圖「依編號自動排列」（匯入時也可自動排列、自動連線）；「清空這本」「清空流程圖」改為有「取消」的確認視窗；最近刪除可全部永久刪除；自訂章節每一段的上移、下移、刪除按鈕加大。</li><li><b>v16</b>：合併儲存格改為真正合併成一格並置中；沒選取時 A－／A＋ 會調整流程圖全部文字；自訂章節的文字與表格可交錯排列；欄位設定改為右側面板並標亮正在改的欄位；判定樹每一題之間都有連線與箭頭。</li><li><b>v15</b>：每一頁下方新增該頁的圖文使用說明（可展開／收合，會記住狀態）；使用說明新增「目錄與章節」「CCP 判定樹」。</li><li><b>v14</b>：流程圖連點兩下直接改文字；拉箭頭拖到附近自動接上；虛線箭頭切換；A－／A＋ 調整字體；新虛線框預設不顯示標題。</li><li><b>v13</b>：每個表格可用「⚙ 欄位設定」新增／刪除／改名欄位、設定上層標題與勾選欄、相同內容合併；判定樹自動編號、加上箭頭；本計畫判定結果可編輯、可加欄位；危害分析可選「B：」代碼或「B 生物性危害：」文字寫法；自訂章節可插入表格；表頭文字置中；畫面上的頁次自動帶入。</li><li><b>v12</b>：改為 Casevoras 工作台版面（左側選單、Logo）；使用說明改為圖文卡片；「匯出備份／匯入備份」改名為「下載備份／從備份還原」。</li>
   <li><b>v11</b>：新增「從範例開始」（虛構的範例產品）。</li>
   <li><b>v10</b>：移除內建範例資料，網頁版只剩空白範本。</li>
   <li><b>v9</b>：每一頁都有表頭、頁次逐頁計算；不再印出瀏覽器的日期與網址；頁首頁尾 6 格自訂。</li>
