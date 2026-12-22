@@ -682,7 +682,7 @@ function flowPanel(){const F=S.flow;
  return `<p class="hint" style="margin:0"><b>改文字</b>：在框上連點兩下（或選取後再點一下），直接輸入，按 Enter 完成。<br>點一下框、文字或箭頭，這裡也能編輯。<br>連線：滑鼠移到框上，從藍色小圓點拖到另一個框。<br>快捷鍵：Delete 刪除、Ctrl+C／Ctrl+V 複製貼上、Ctrl+Z 復原、Ctrl+Y 重做。<br>Ctrl+滾輪 縮放流程圖。<br><b>多選一起移動</b>：在空白處拖出範圍框，或按住 Shift 點框；Ctrl+A（或上方「全選」）選取全部。</p>`;
 }
 function flowSec(){return `<h2>加工流程圖　<span data-b="prod"></span></h2>
- <div class="ftools noprint"><button type="button" class="btn pri" data-act="fAdd" data-k="step">＋ 新增步驟</button><button type="button" class="btn" data-act="fAdd" data-k="text">＋ 新增文字</button><button type="button" class="btn" data-act="fAdd" data-k="group">＋ 新增虛線框</button><button type="button" class="btn" data-act="fAll" title="選取流程圖上全部的框、文字（快捷鍵 Ctrl+A），再拖曳任一個就能一起移動">全選</button><button type="button" class="btn" data-act="fDash" title="選取箭頭時切換該箭頭；沒選取時設定之後新拉的箭頭">${S.f.flowDash?'新箭頭：虛線 ┅':'新箭頭：實線 ━'}</button><span class="zoom"><button type="button" class="btn" data-act="fFont" data-d="-1" title="沒選取時調整全部；選取時只調整那一個">A－</button><button type="button" class="btn" data-act="fFont" data-d="1" title="沒選取時調整全部；選取時只調整那一個">A＋</button></span><span class="zoom"><button type="button" class="btn" data-act="fZoom" data-z="-1" aria-label="縮小">－</button><span class="stat" id="zlab">${Math.round(fz*100)}%</span><button type="button" class="btn" data-act="fZoom" data-z="1" aria-label="放大">＋</button><button type="button" class="btn" data-act="fZoom" data-z="0">看全部</button></span><button type="button" class="btn" data-act="fArrange" title="1-1、1-2…排成第一行，2-1…第二行，單一編號（4、5、6…）排在中間往下">依編號自動排列</button><button type="button" class="btn" data-act="fReset">清空流程圖</button>${impBtn('flow')}</div>
+ <div class="ftools noprint"><button type="button" class="btn pri" data-act="fAdd" data-k="step">＋ 新增步驟</button><button type="button" class="btn" data-act="fAdd" data-k="text">＋ 新增文字</button><button type="button" class="btn" data-act="fAdd" data-k="group">＋ 新增虛線框</button><button type="button" class="btn" data-act="fAll" title="選取流程圖上全部的框、文字（快捷鍵 Ctrl+A），再拖曳任一個就能一起移動">全選</button><button type="button" class="btn" data-act="fDash" title="選取箭頭時切換該箭頭；沒選取時設定之後新拉的箭頭">${S.f.flowDash?'新箭頭：虛線 ┅':'新箭頭：實線 ━'}</button><span class="zoom"><button type="button" class="btn" data-act="fFont" data-d="-1" title="沒選取時調整全部；選取時只調整那一個">A－</button><button type="button" class="btn" data-act="fFont" data-d="1" title="沒選取時調整全部；選取時只調整那一個">A＋</button></span><span class="zoom"><button type="button" class="btn" data-act="fZoom" data-z="-1" aria-label="縮小">－</button><span class="stat" id="zlab">${Math.round(fz*100)}%</span><button type="button" class="btn" data-act="fZoom" data-z="1" aria-label="放大">＋</button><button type="button" class="btn" data-act="fZoom" data-z="0">看全部</button></span><button type="button" class="btn" data-act="fArrange" title="1-1、1-2…排成第一行，2-1…第二行，單一編號（4、5、6…）接在箭頭連進來的步驟下方；同一欄的框對齊中線、寬度一致">依編號自動排列</button><button type="button" class="btn" data-act="fReset">清空流程圖</button>${impBtn('flow')}</div>
  <div class="fgrid"><div class="fwrap" id="fwrap">${flowSVG(S.flow,fsel)}</div><aside class="fpanel noprint" id="fpanel">${flowPanel()}</aside></div>`}
 function redrawFlow(keepPanel){const w=$('fwrap');if(!w)return;w.innerHTML=flowSVG(S.flow,fsel);if(!keepPanel&&$('fpanel'))$('fpanel').innerHTML=flowPanel();const z=$('zlab');if(z)z.textContent=Math.round(fz*100)+'%'}
 function setZoom(z,cx,cy){const w=$('fwrap');if(!w)return;const old=fz;fz=Math.max(.3,Math.min(2.5,z));if(old===fz)return;
@@ -778,13 +778,24 @@ function autoArrange(F,connect){const steps=F.n.filter(n=>n.kind==='step'&&n.no)
  const parse=no=>{const p=String(no).split('-').map(x=>parseInt(x,10));return {maj:p[0],min:p.length>1?p[1]:null}};
  const groups=F.n.filter(n=>n.kind==='group').map(g=>({g,inside:steps.filter(s=>{const b=nodeBox(s);const cx=b.x+b.w/2,cy=b.y+b.h/2;return cx>=g.x&&cx<=g.x+g.w&&cy>=g.y&&cy<=g.y+g.h})}));
  const texts=F.n.filter(n=>n.kind==='text').map(t=>{let best=null,bd=1e9;steps.forEach(s=>{const b=nodeBox(s);const d=Math.hypot(b.x+b.w/2-t.x,b.y+b.h/2-t.y);if(d<bd){bd=d;best=s}});const b=best&&nodeBox(best);return {t,s:best,dx:best?t.x-b.x:0,dy:best?t.y-b.y:0,far:bd>320}});
- const maxW=Math.max(110,...steps.map(s=>nodeBox(s).w));const colW=sn(maxW+40),rowH=80,X0=20,Y0=40;
  const majors=[...new Set(steps.map(s=>parse(s.no).maj))].filter(x=>!isNaN(x)).sort((a,b)=>a-b);
- const maxMin=Math.max(1,...steps.map(s=>parse(s.no).min||0));const cx=X0+(maxMin-1)*colW/2;
+ const maxMin=Math.max(1,...steps.map(s=>parse(s.no).min||0));
+ // Column of each step: a branch step follows the column of the step its arrow comes from (3-2 under 2-3); a single number
+ // (4, 5…) follows the single above it, or sits under the branch(es) feeding it. Without arrows this is the old rule.
+ const byId=Object.fromEntries(F.n.map(n=>[n.id,n]));const col={};
+ const preds=s=>F.e.filter(e=>e.to===s.id).map(e=>byId[e.from]).filter(q=>q&&col[q.id]!==undefined);
+ majors.forEach(M=>{const g=steps.filter(s=>parse(s.no).maj===M).sort((a,b)=>(parse(a.no).min||0)-(parse(b.no).min||0));const single=g.find(s=>parse(s.no).min===null);const mins=g.filter(s=>s!==single);
+  if(single){const ps=preds(single),sg=ps.filter(q=>parse(q.no).min===null),cs=ps.map(q=>col[q.id]);
+   col[single.id]=sg.length?col[sg[0].id]:cs.length?(Math.min(...cs)+Math.max(...cs))/2:(maxMin+1)/2;mins.forEach((s,i)=>col[s.id]=col[single.id]+i+1)}
+  else{const used=new Set();mins.forEach(s=>{const ps=preds(s).filter(q=>parse(q.no).min!==null);let c=ps.length===1?col[ps[0].id]:parse(s.no).min;if(used.has(c))c=parse(s.no).min;used.add(c);col[s.id]=c})}});
+ // Same width for every box in a column, so the boxes and arrows line up down the middle.
+ const ck=s=>String(Math.round(col[s.id]*100));const cw={};steps.forEach(s=>{const k=ck(s);cw[k]=Math.max(cw[k]||0,nodeBox(s).w)});
+ steps.forEach(s=>{const w=Math.ceil(cw[ck(s)]/10)*10;if(nodeBox(s).w<w||(s.w||110)<w)s.w=w});
+ const maxW=Math.max(110,...steps.map(s=>nodeBox(s).w));const colW=sn(maxW+40),rowH=80,X0=20,Y0=40;
+ const cxOf=s=>X0+(col[s.id]-1)*colW+maxW/2;
  let y=Y0;const rowsOf={};
  majors.forEach(M=>{const g=steps.filter(s=>parse(s.no).maj===M).sort((a,b)=>(parse(a.no).min||0)-(parse(b.no).min||0));const single=g.find(s=>parse(s.no).min===null);const mins=g.filter(s=>s!==single);
-  if(single){single.x=sn(cx+maxW/2-nodeBox(single).w/2);single.y=y;mins.forEach((s,i)=>{s.x=sn(cx+maxW/2+colW*(i+1)-nodeBox(s).w/2);s.y=y})}
-  else mins.forEach(s=>{const m=parse(s.no).min;s.x=sn(X0+(m-1)*colW+maxW/2-nodeBox(s).w/2);s.y=y});
+  g.forEach(s=>{s.x=Math.max(0,Math.round(cxOf(s)-nodeBox(s).w/2));s.y=y});
   rowsOf[M]={single,mins};y+=rowH});
  texts.forEach(o=>{if(!o.s||o.far)return;o.t.x=Math.max(0,o.s.x+o.dx);o.t.y=Math.max(0,o.s.y+o.dy)});
  groups.forEach(o=>{if(!o.inside.length)return;const bs=o.inside.map(nodeBox);o.g.x=Math.min(...bs.map(b=>b.x))-14;o.g.y=Math.min(...bs.map(b=>b.y))-22;o.g.w=Math.max(...bs.map(b=>b.x+b.w))-o.g.x+14;o.g.h=Math.max(...bs.map(b=>b.y+b.h))-o.g.y+14});
@@ -1097,7 +1108,7 @@ function confirmImport(sec,fname,res){
 }
 
 // ===== 使用說明（圖文卡片；每次更新功能時同步更新 GUIDE_VER、卡片與更新紀錄）=====
-const GUIDE_VER='v29 · 2026-12-22';
+const GUIDE_VER='v30 · 2026-12-22';
 const N=n=>`<span class="gx-n">${n}</span>`;
 const GB=(t,c='',n)=>`<span class="gx-bn">${n?N(n):''}<span class="gx-b ${c}">${t}</span></span>`;
 const GI=(t,hl,n)=>`${n?N(n):''}<span class="gx-in ${hl?'hl':''}">${t}</span>`;
@@ -1143,7 +1154,7 @@ function guideHTML(){return `<div class="gview"><details open><summary>📖 HACC
  <h4 class="gh">快捷鍵</h4>
  <table class="gkeys"><tr><td>Ctrl＋Z</td><td>復原上一步（表格、流程圖都可用）</td></tr><tr><td>Ctrl＋Y</td><td>重做</td></tr><tr><td>Ctrl＋C／Ctrl＋V</td><td>流程圖選取步驟後複製、貼上（連同危害分析內容）</td></tr><tr><td>Delete</td><td>刪除流程圖中選取的項目</td></tr><tr><td>Ctrl＋滾輪</td><td>縮放流程圖</td></tr><tr><td>Esc</td><td>關閉視窗</td></tr></table>
  <details style="margin-top:14px"><summary>更新紀錄</summary><ul style="font-size:14px">
-  <li><b>v29</b>：流程圖刪除步驟時，危害分析裡連到它的 B／C／P 列會一起刪掉；清空、匯入流程圖也一樣，打開頁面時會自動清掉對應步驟已不存在的列。刪掉的列都可到「最近刪除」還原。</li><li><b>v26</b>：修正危害分析表左右捲動時，合併儲存格旁的格子跑位、格線消失的問題。</li><li><b>v25</b>：左側選單可用 ▲▼ 上下移動；預設順序改為產品資訊表 → 加工流程圖 → CCP 判定樹 → 危害分析表 → 重要管制點計畫表 → 食品監測計畫表 → 作業前提方案管制表。</li><li><b>v24</b>：管理計畫書可用 ↑↓ 調整順序，或一鍵「依名稱排序」，上方下拉選單照這個順序顯示。</li><li><b>v23</b>：產品資訊表可新增多頁（每個品項一頁，可填品項名稱，列印時各自換頁）；一般表格不再有內部捲軸，直接整頁往下拉（危害分析、監測計畫等寬表格仍保留）。</li><li><b>v22</b>：流程圖畫布下方和右方永遠多留空白，框可以一直往下、往右拖（列印與匯出時自動裁掉空白）。</li><li><b>v21</b>：HACCP 小組名單下方可顯示「文件編號、版次」，可隱藏或顯示；兩者可分別選靠左／置中／靠右（預設文件編號置中、版次靠右），所有計畫書共用。</li><li><b>v20</b>：HACCP 小組名單改為所有計畫書共用，新增、修改、刪除成員或欄位都會同步到每一本。</li><li><b>v19</b>：瀏覽器分頁改用 Casevoras 圖示，標題改為「HACCP計畫書工作台」。</li><li><b>v18</b>：匯入流程圖時，可自動為還沒有危害分析的步驟新增 B／C／P 三列。</li><li><b>v17</b>：流程圖「依編號自動排列」（匯入時也可自動排列、自動連線）；「清空這本」「清空流程圖」改為有「取消」的確認視窗；最近刪除可全部永久刪除；自訂章節每一段的上移、下移、刪除按鈕加大。</li><li><b>v16</b>：合併儲存格改為真正合併成一格並置中；沒選取時 A－／A＋ 會調整流程圖全部文字；自訂章節的文字與表格可交錯排列；欄位設定改為右側面板並標亮正在改的欄位；判定樹每一題之間都有連線與箭頭。</li><li><b>v15</b>：每一頁下方新增該頁的圖文使用說明（可展開／收合，會記住狀態）；使用說明新增「目錄與章節」「CCP 判定樹」。</li><li><b>v14</b>：流程圖連點兩下直接改文字；拉箭頭拖到附近自動接上；虛線箭頭切換；A－／A＋ 調整字體；新虛線框預設不顯示標題。</li><li><b>v13</b>：每個表格可用「⚙ 欄位設定」新增／刪除／改名欄位、設定上層標題與勾選欄、相同內容合併；判定樹自動編號、加上箭頭；本計畫判定結果可編輯、可加欄位；危害分析可選「B：」代碼或「B 生物性危害：」文字寫法；自訂章節可插入表格；表頭文字置中；畫面上的頁次自動帶入。</li><li><b>v12</b>：改為 Casevoras 工作台版面（左側選單、Logo）；使用說明改為圖文卡片；「匯出備份／匯入備份」改名為「下載備份／從備份還原」。</li>
+  <li><b>v30</b>：「依編號自動排列」會照箭頭排欄位（例如 3-2 接在 2-3 下面），同一欄的框寬度一致、中線對齊，箭頭都走直線。</li><li><b>v29</b>：流程圖刪除步驟時，危害分析裡連到它的 B／C／P 列會一起刪掉；清空、匯入流程圖也一樣，打開頁面時會自動清掉對應步驟已不存在的列。刪掉的列都可到「最近刪除」還原。</li><li><b>v26</b>：修正危害分析表左右捲動時，合併儲存格旁的格子跑位、格線消失的問題。</li><li><b>v25</b>：左側選單可用 ▲▼ 上下移動；預設順序改為產品資訊表 → 加工流程圖 → CCP 判定樹 → 危害分析表 → 重要管制點計畫表 → 食品監測計畫表 → 作業前提方案管制表。</li><li><b>v24</b>：管理計畫書可用 ↑↓ 調整順序，或一鍵「依名稱排序」，上方下拉選單照這個順序顯示。</li><li><b>v23</b>：產品資訊表可新增多頁（每個品項一頁，可填品項名稱，列印時各自換頁）；一般表格不再有內部捲軸，直接整頁往下拉（危害分析、監測計畫等寬表格仍保留）。</li><li><b>v22</b>：流程圖畫布下方和右方永遠多留空白，框可以一直往下、往右拖（列印與匯出時自動裁掉空白）。</li><li><b>v21</b>：HACCP 小組名單下方可顯示「文件編號、版次」，可隱藏或顯示；兩者可分別選靠左／置中／靠右（預設文件編號置中、版次靠右），所有計畫書共用。</li><li><b>v20</b>：HACCP 小組名單改為所有計畫書共用，新增、修改、刪除成員或欄位都會同步到每一本。</li><li><b>v19</b>：瀏覽器分頁改用 Casevoras 圖示，標題改為「HACCP計畫書工作台」。</li><li><b>v18</b>：匯入流程圖時，可自動為還沒有危害分析的步驟新增 B／C／P 三列。</li><li><b>v17</b>：流程圖「依編號自動排列」（匯入時也可自動排列、自動連線）；「清空這本」「清空流程圖」改為有「取消」的確認視窗；最近刪除可全部永久刪除；自訂章節每一段的上移、下移、刪除按鈕加大。</li><li><b>v16</b>：合併儲存格改為真正合併成一格並置中；沒選取時 A－／A＋ 會調整流程圖全部文字；自訂章節的文字與表格可交錯排列；欄位設定改為右側面板並標亮正在改的欄位；判定樹每一題之間都有連線與箭頭。</li><li><b>v15</b>：每一頁下方新增該頁的圖文使用說明（可展開／收合，會記住狀態）；使用說明新增「目錄與章節」「CCP 判定樹」。</li><li><b>v14</b>：流程圖連點兩下直接改文字；拉箭頭拖到附近自動接上；虛線箭頭切換；A－／A＋ 調整字體；新虛線框預設不顯示標題。</li><li><b>v13</b>：每個表格可用「⚙ 欄位設定」新增／刪除／改名欄位、設定上層標題與勾選欄、相同內容合併；判定樹自動編號、加上箭頭；本計畫判定結果可編輯、可加欄位；危害分析可選「B：」代碼或「B 生物性危害：」文字寫法；自訂章節可插入表格；表頭文字置中；畫面上的頁次自動帶入。</li><li><b>v12</b>：改為 Casevoras 工作台版面（左側選單、Logo）；使用說明改為圖文卡片；「匯出備份／匯入備份」改名為「下載備份／從備份還原」。</li>
   <li><b>v11</b>：新增「從範例開始」（虛構的範例產品）。</li>
   <li><b>v10</b>：移除內建範例資料，網頁版只剩空白範本。</li>
   <li><b>v9</b>：每一頁都有表頭、頁次逐頁計算；不再印出瀏覽器的日期與網址；頁首頁尾 6 格自訂。</li>
