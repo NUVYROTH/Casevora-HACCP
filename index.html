@@ -766,8 +766,9 @@ function haReattach(x){const have=new Set(S.flow.n.map(n=>n.id));let c=0,t2=0;
 // Rows whose steps are gone from the flow chart: drop missing ids; rows left with none go to 最近刪除 as plain rows.
 function haPrune(){if(!S.t||!S.t.ha||!S.flow)return 0;const have=new Set(S.flow.n.map(n=>n.id));const miss=[...new Set(S.t.ha.flatMap(r=>r.steps||[]))].filter(id=>!have.has(id));if(!miss.length)return 0;
  const dt=haDetach(miss);binHaRows(dt.rows);return dt.rows.length}
-const textRow=r=>{const o=JSON.parse(JSON.stringify(r));o.steps=[];o.stepText=o.stepText||'';return o};
-function binHaRows(rows){if(rows.length)binAdd({k:'harows',rows:rows.map(o=>({i:o.i,row:textRow(o.row)}))})}
+function textRow(r){const o=JSON.parse(JSON.stringify(r));o.steps=[];o.stepText=o.stepText||'';return o}
+// Runs during startup (migrate) before binAdd/TRK exist, so it must not use them.
+function binHaRows(rows){if(!rows.length)return;S.bin=S.bin||[];S.bin.unshift({k:'harows',rows:rows.map(o=>({i:o.i,row:textRow(o.row)})),bid:uid(),at:Date.now()});try{updBinCount()}catch(e){}}
 document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||t.dataset.fp===undefined)return;const F=S.flow;const k=t.dataset.fp;
  const obj=F.n.find(x=>x.id===fsel)||F.e.find(x=>x.id===fsel);if(!obj)return;
  obj[k]=t.type==='checkbox'?t.checked:t.type==='number'?Math.max(60,Math.min(400,+t.value||110)):t.value;
