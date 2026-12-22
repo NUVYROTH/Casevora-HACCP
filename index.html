@@ -455,7 +455,7 @@ const DEMO={"v": 1, "f": {"co": "範例食品股份有限公司", "prod": "範�
 function demoPlan(){const d=JSON.parse(JSON.stringify(DEMO));d.bin=[];d.pages={};return d}
 let repaired=0;
 function migrate(){S.pages=S.pages||{};if(!S.f.secOrderV&&Array.isArray(S.secs)){const ord=BUILTIN.map(x=>x[0]);const bi=S.secs.filter(s=>ord.includes(s.id)).sort((a,b)=>ord.indexOf(a.id)-ord.indexOf(b.id));const cu=S.secs.filter(s=>!ord.includes(s.id));S.secs=bi.concat(cu);S.f.secOrderV=1}S.cols=S.cols||{};Object.values(S.cols).forEach(a=>Array.isArray(a)&&a.forEach(c=>{if(c&&c.k==='cls'&&c.l==='分類')c.l='管制措施分類'}));if(!S.f.hzStyle)S.f.hzStyle='code';(S.t.tree||[]).forEach(r=>{r.q=String(r.q||'').replace(/^\s*Q\d+\s*/i,'')});S.custom=S.custom||{};S.bin=(S.bin||[]).filter(x=>Date.now()-x.at<30*864e5);
- if(!S.flow)S.flow={n:[],e:[],seq:1};linkLegacy(S.t.ha,S.flow);
+ if(!S.flow)S.flow={n:[],e:[],seq:1};linkLegacy(S.t.ha,S.flow);haPrune();
  if(!S.f.layoutV)Object.assign(S.f,{hs:'B',vpSplit:true,orient:'portrait',hdr:{tl:'',tc:'',tr:'',bl:'',bc:'',br:''},layoutV:1});
  applyShared();
 }
@@ -518,17 +518,19 @@ function updBinCount(){const b=document.querySelector('[data-act=bin]');if(!b)re
 const TNAME={rev:'修訂紀錄',team:'HACCP小組名單',product:'產品資訊表',monitor:'食品監測計畫表',ha:'危害分析表',prp:'作業前提方案管制表',ccp:'重要管制點計畫表',tree:'CCP判定樹'};
 function binDesc(x){const fmt=s=>esc(String(s||'').split('\n')[0].slice(0,40));
  if(x.k==='row'){const r=x.row;const main=x.tid==='ha'?haLabel(r)+' '+(r.h||''):Object.values(r).filter(v=>typeof v==='string'&&v.trim())[0];return `<b>${esc(TNAME[x.tid]||x.tid)}</b>：${fmt(main)||'（空白列）'}`}
- if(x.k==='node')return `<b>加工流程圖</b>：${x.node.kind==='step'?'步驟 '+fmt((x.node.no||'')+' '+(x.node.name||'')):x.node.kind==='text'?'文字 '+fmt(x.node.text):'虛線框 '+fmt(x.node.label)}`;
+ if(x.k==='node')return `<b>加工流程圖</b>：${x.node.kind==='step'?'步驟 '+fmt((x.node.no||'')+' '+(x.node.name||''))+((x.haRows||[]).length?`（含危害分析 ${x.haRows.length} 列）`:''):x.node.kind==='text'?'文字 '+fmt(x.node.text):'虛線框 '+fmt(x.node.label)}`;
  if(x.k==='edge')return `<b>加工流程圖</b>：箭頭`;
+ if(x.k==='harows')return `<b>危害分析表</b>：${x.rows.length} 列（對應的流程圖步驟已不存在）`;
  if(x.k==='ppage')return `<b>產品資訊表</b>：第 ${x.j+1} 頁${x.page.title?'「'+fmt(x.page.title)+'」':''}`;
- if(x.k==='flow')return `<b>加工流程圖</b>：整張流程圖（${x.flow.n.filter(n=>n.kind==='step').length} 個步驟）`;
+ if(x.k==='flow')return `<b>加工流程圖</b>：整張流程圖（${x.flow.n.filter(n=>n.kind==='step').length} 個步驟${(x.haRows||[]).length?`，含危害分析 ${x.haRows.length} 列`:''}）`;
  if(x.k==='sec')return `<b>目錄</b>：章節「${fmt(x.sec.title)}」`;return ''}
 function binRestore(bid){const x=(S.bin||[]).find(y=>y.bid===bid);if(!x)return;
- if(x.k==='row'){const rows=S.t[x.tid];rows.splice(Math.min(x.i,rows.length),0,x.row);if(x.tid==='ha')sortHA()}
- else if(x.k==='node'){const F=S.flow;if(!F.n.some(n=>n.id===x.node.id))F.n.push(x.node);(x.edges||[]).forEach(e=>{if(F.n.some(n=>n.id===e.from)&&F.n.some(n=>n.id===e.to)&&!F.e.some(y=>y.id===e.id))F.e.push(e)})}
+ if(x.k==='row'){const rows=S.t[x.tid];let r=x.row;if(x.tid==='ha'&&r.steps&&r.steps.length){const have=new Set(S.flow.n.map(n=>n.id));const st=r.steps.filter(id=>have.has(id));r=st.length?{...r,steps:st}:textRow(r)}rows.splice(Math.min(x.i,rows.length),0,r);if(x.tid==='ha')sortHA()}
+ else if(x.k==='harows'){x.rows.slice().sort((a,b)=>a.i-b.i).forEach(o=>S.t.ha.splice(Math.min(o.i,S.t.ha.length),0,o.row));sortHA()}
+ else if(x.k==='node'){const F=S.flow;if(!F.n.some(n=>n.id===x.node.id))F.n.push(x.node);(x.edges||[]).forEach(e=>{if(F.n.some(n=>n.id===e.from)&&F.n.some(n=>n.id===e.to)&&!F.e.some(y=>y.id===e.id))F.e.push(e)});haReattach(x)}
  else if(x.k==='edge'){const F=S.flow;const e=x.edge;if(F.n.some(n=>n.id===e.from)&&F.n.some(n=>n.id===e.to))F.e.push(e);else{toast('箭頭連接的步驟已不存在，請先還原步驟');return}}
  else if(x.k==='ppage'){const pp=prodPages();pp.splice(Math.min(x.j,pp.length),0,x.page)}
- else if(x.k==='flow'){if(S.flow.n.length){S.t.ha.forEach(r=>{if(r.steps&&r.steps.length&&!r.stepText)r.stepText=haLabel(r)});binAdd({k:'flow',flow:JSON.parse(JSON.stringify(S.flow))})}S.flow=x.flow;fsel=null}
+ else if(x.k==='flow'){if(S.flow.n.length){const dt=haDetach(S.flow.n.map(n=>n.id));binAdd({k:'flow',flow:JSON.parse(JSON.stringify(S.flow)),haRows:dt.rows,haTrims:dt.trims})}S.flow=x.flow;fsel=null;haReattach(x);haPrune()}
  else if(x.k==='sec'){S.secs.splice(Math.min(x.i,S.secs.length),0,x.sec);if(x.body)S.custom[x.sec.id]=x.body}
  binDrop(bid);save();renderAll();toast('已還原')}
 function confirmBox(title,msg,okText,fn){$('modal').innerHTML=`<div class="box" role="alertdialog" aria-modal="true" aria-labelledby="cfT" style="max-width:440px"><h3 id="cfT">${esc(title)}</h3><p style="margin:8px 0 4px;font-size:15px">${msg}</p><div class="row"><button type="button" class="btn" id="cfNo">取消</button><button type="button" class="btn arm" id="cfYes">${esc(okText)}</button></div></div>`;$('modal').hidden=false;$('cfNo').focus();$('cfNo').onclick=()=>$('modal').hidden=true;$('cfYes').onclick=()=>{$('modal').hidden=true;fn()}}
@@ -747,10 +749,25 @@ function flowPaste(){const F=S.flow;
  if(n.kind==='step'){const rows=fclip.rows.length?fclip.rows.map(r=>({...JSON.parse(JSON.stringify(r)),steps:[n.id]})):haBlankRows(n.id);S.t.ha.push(...rows);sortHA()}
  fsel=n.id;save();redrawFlow();markHA();toast(n.kind==='step'?`已貼上步驟${fclip.rows.length?'，並複製了危害分析 '+fclip.rows.length+' 列':'，危害分析已新增 3 列'}`:'已貼上')}
 function flowDelete(){const F=S.flow;
- if(fms.length){const ns=selNodes();const ids=ns.map(n=>n.id);const linked=S.t.ha.filter(r=>(r.steps||[]).some(id=>ids.includes(id))).length;ns.forEach(n=>binAdd({k:'node',node:JSON.parse(JSON.stringify(n)),edges:F.e.filter(x=>x.from===n.id||x.to===n.id).map(x=>({...x}))}));F.n=F.n.filter(x=>!ids.includes(x.id));F.e=F.e.filter(x=>!ids.includes(x.from)&&!ids.includes(x.to));fms=[];fsel=null;save();redrawFlow();markHA();toast(`已刪除 ${ids.length} 個${linked?`（危害分析有 ${linked} 列連到它們，已標紅提醒）`:''}　Ctrl+Z 可復原`);return}const n=F.n.find(x=>x.id===fsel);
- const linked=n?S.t.ha.filter(r=>(r.steps||[]).includes(n.id)).length:0;
- if(n){binAdd({k:'node',node:JSON.parse(JSON.stringify(n)),edges:F.e.filter(x=>x.from===n.id||x.to===n.id).map(x=>({...x}))});F.n=F.n.filter(x=>x!==n);F.e=F.e.filter(x=>x.from!==n.id&&x.to!==n.id)}else{const ed=F.e.find(x=>x.id===fsel);if(ed)binAdd({k:'edge',edge:{...ed}});F.e=F.e.filter(x=>x.id!==fsel)}
- fsel=null;save();redrawFlow();markHA();toast((n?'已刪除'+(n.kind==='step'?'步驟 '+(n.no||''):n.kind==='text'?'文字':'虛線框'):'已刪除箭頭')+(linked?`（危害分析有 ${linked} 列連到它，已標紅提醒）`:'')+'　可到「最近刪除」還原')}
+ if(fms.length){const ns=selNodes();const ids=ns.map(n=>n.id);const dt=haDetach(ids);ns.forEach(n=>binAdd({k:'node',node:JSON.parse(JSON.stringify(n)),edges:F.e.filter(x=>x.from===n.id||x.to===n.id).map(x=>({...x})),haRows:dt.rows.filter(o=>o.row.steps[0]===n.id),haTrims:dt.trims.filter(o=>o.id===n.id)}));F.n=F.n.filter(x=>!ids.includes(x.id));F.e=F.e.filter(x=>!ids.includes(x.from)&&!ids.includes(x.to));fms=[];fsel=null;save();redrawFlow();markHA();toast(`已刪除 ${ids.length} 個${dt.rows.length?`，危害分析一起刪掉 ${dt.rows.length} 列`:''}　可到「最近刪除」還原`);return}const n=F.n.find(x=>x.id===fsel);
+ let dt={rows:[],trims:[]};
+ if(n){dt=haDetach([n.id]);binAdd({k:'node',node:JSON.parse(JSON.stringify(n)),edges:F.e.filter(x=>x.from===n.id||x.to===n.id).map(x=>({...x})),haRows:dt.rows,haTrims:dt.trims});F.n=F.n.filter(x=>x!==n);F.e=F.e.filter(x=>x.from!==n.id&&x.to!==n.id)}else{const ed=F.e.find(x=>x.id===fsel);if(ed)binAdd({k:'edge',edge:{...ed}});F.e=F.e.filter(x=>x.id!==fsel)}
+ fsel=null;save();redrawFlow();markHA();toast((n?'已刪除'+(n.kind==='step'?'步驟 '+(n.no||''):n.kind==='text'?'文字':'虛線框'):'已刪除箭頭')+(dt.rows.length?`，危害分析一起刪掉 ${dt.rows.length} 列`:'')+'　可到「最近刪除」還原')}
+// Remove HA rows linked only to the deleted steps; for rows also linked to other steps, just drop the deleted ids.
+function haDetach(ids){const rows=[],trims=[],keep=[];S.t.ha.forEach((r,i)=>{const st=r.steps||[];if(!st.some(id=>ids.includes(id))){keep.push(r);return}
+ const rest=st.filter(id=>!ids.includes(id));if(!rest.length){rows.push({i,row:JSON.parse(JSON.stringify(r))});return}
+ r.steps=rest;const key=JSON.stringify(r);st.filter(id=>ids.includes(id)).forEach(id=>trims.push({id,steps:st.slice(),key}));keep.push(r)});
+ S.t.ha=keep;return {rows,trims}}
+function haReattach(x){const have=new Set(S.flow.n.map(n=>n.id));let c=0,t2=0;
+ (x.haRows||[]).slice().sort((a,b)=>a.i-b.i).forEach(o=>{const r=JSON.parse(JSON.stringify(o.row));const st=r.steps.filter(id=>have.has(id));if(st.length)r.steps=st;S.t.ha.splice(Math.min(o.i,S.t.ha.length),0,r);c++});
+ (x.haTrims||[]).forEach(t=>{const r=S.t.ha.find(y=>JSON.stringify(y)===t.key);if(!r)return;r.steps=t.steps.filter(id=>have.has(id));const nk=JSON.stringify(r);
+  (S.bin||[]).forEach(b=>(b.haTrims||[]).forEach(o=>{if(o!==t&&o.key===t.key)o.key=nk}));t2++});
+ if(c||t2)sortHA();return c}
+// Rows whose steps are gone from the flow chart: drop missing ids; rows left with none go to 最近刪除 as plain rows.
+function haPrune(){if(!S.t||!S.t.ha||!S.flow)return 0;const have=new Set(S.flow.n.map(n=>n.id));const miss=[...new Set(S.t.ha.flatMap(r=>r.steps||[]))].filter(id=>!have.has(id));if(!miss.length)return 0;
+ const dt=haDetach(miss);binHaRows(dt.rows);return dt.rows.length}
+const textRow=r=>{const o=JSON.parse(JSON.stringify(r));o.steps=[];o.stepText=o.stepText||'';return o};
+function binHaRows(rows){if(rows.length)binAdd({k:'harows',rows:rows.map(o=>({i:o.i,row:textRow(o.row)}))})}
 document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||t.dataset.fp===undefined)return;const F=S.flow;const k=t.dataset.fp;
  const obj=F.n.find(x=>x.id===fsel)||F.e.find(x=>x.id===fsel);if(!obj)return;
  obj[k]=t.type==='checkbox'?t.checked:t.type==='number'?Math.max(60,Math.min(400,+t.value||110)):t.value;
@@ -804,7 +821,7 @@ const haBlankRows=id=>['B','C','P'].map(k=>({steps:[id],sub:'',h:hzPrefix(k)}));
 function setHz(style){S.f.hzStyle=style;S.t.ha.forEach(r=>{r.h=String(r.h||'').replace(/^\s*([BCP])(?:\s*(?:生物性|化學性|物理性)危害)?\s*[：:]\s*/,(m,k)=>hzPrefix(k))});save();markHA();toast(style==='text'?'已改成「B 生物性危害：」寫法':'已改成「B：」代碼寫法')}
 function commonSuffix(a){if(!a.length)return'';let s=a[0];for(const x of a)while(s&&!x.endsWith(s))s=s.slice(1);return s}
 function haLabel(r){if(!r.steps||!r.steps.length)return r.stepText||r.step||'';const map=Object.fromEntries(S.flow.n.map(n=>[n.id,n]));
- const ns=r.steps.map(id=>map[id]);if(ns.some(x=>!x))return '（流程圖已刪除的步驟）'+(r.stepText?' '+r.stepText:'');
+ const ns=r.steps.map(id=>map[id]).filter(Boolean);if(!ns.length)return r.stepText||'';
  const names=[...new Set(ns.map(n=>n.name||''))];const nm=names.length===1?names[0]:(commonSuffix(names).length>=2?commonSuffix(names):names.join('／'));
  return ns.map(n=>n.no).join('/')+'.'+nm+(r.sub?'（'+r.sub+'）':'')}
 function linkByText(r,F){const steps=F.n.filter(n=>n.kind==='step');const norm=s=>(s||'').replace(/[（(]/g,'(').replace(/[）)]/g,')').replace(/\s/g,'');
@@ -1066,7 +1083,7 @@ function confirmImport(sec,fname,res){
  <div class="row"><button type="button" class="btn" id="imCancel">取消</button>${sec!=='flow'?'<button type="button" class="btn" id="imAppend">加在現有資料後面</button>':''}<button type="button" class="btn pri" id="imReplace">取代現有資料</button></div><p class="hint">匯入後如果不滿意，按 Ctrl+Z 可以復原。</p></div>`;
  $('modal').hidden=false;$('imCancel').onclick=()=>$('modal').hidden=true;
  const apply=append=>{commit();
-  if(sec==='flow'){const old=Object.fromEntries(S.flow.n.map(n=>[n.id,n.no]));const F=res.flow;S.t.ha.forEach(r=>{if(!r.steps||!r.steps.length)return;const ids=r.steps.map(id=>F.n.find(n=>n.kind==='step'&&n.no===old[id])).filter(Boolean).map(n=>n.id);if(ids.length===r.steps.length)r.steps=ids;else{r.stepText=r.stepText||haLabel(r);r.steps=[]}});const ar=$('impArr')&&$('impArr').checked,cn=$('impCon')&&$('impCon').checked;if(ar||cn)autoArrange(F,cn);S.flow=F;fsel=null;linkLegacy(S.t.ha,S.flow);if($('impHa')&&$('impHa').checked){const has=new Set(S.t.ha.flatMap(r=>r.steps||[]));let add=0;F.n.filter(n=>n.kind==='step').forEach(n=>{if(!has.has(n.id)){S.t.ha.push(...haBlankRows(n.id));add++}});res.haAdded=add}sortHA()}
+  if(sec==='flow'){const old=Object.fromEntries(S.flow.n.map(n=>[n.id,n.no]));const F=res.flow;const gone=[];S.t.ha=S.t.ha.filter((r,i)=>{if(!r.steps||!r.steps.length)return true;const ids=r.steps.map(id=>F.n.find(n=>n.kind==='step'&&n.no===old[id])).filter(Boolean).map(n=>n.id);if(ids.length){r.steps=[...new Set(ids)];return true}gone.push({i,row:JSON.parse(JSON.stringify(r))});return false});binHaRows(gone);res.haGone=gone.length;const ar=$('impArr')&&$('impArr').checked,cn=$('impCon')&&$('impCon').checked;if(ar||cn)autoArrange(F,cn);S.flow=F;fsel=null;linkLegacy(S.t.ha,S.flow);if($('impHa')&&$('impHa').checked){const has=new Set(S.t.ha.flatMap(r=>r.steps||[]));let add=0;F.n.filter(n=>n.kind==='step').forEach(n=>{if(!has.has(n.id)){S.t.ha.push(...haBlankRows(n.id));add++}});res.haAdded=add}sortHA()}
   else{const rows=res.rows.map(r=>({...r}));
    if(sec==='ha'){const addSteps=$('impAddSteps')&&$('impAddSteps').checked;rows.forEach(r=>{r.stepText=r.step});
     if(addSteps){const have=new Set(S.flow.n.filter(n=>n.kind==='step').map(n=>n.no));const need=[];rows.forEach(r=>{const m=/^([\d\-\/]+)\.?\s*(.*)$/.exec(r.step||'');if(!m)return;const nos=m[1].split('/');const nm=(m[2]||'').replace(/[（(][^）)]*[）)]\s*$/,'').trim();nos.forEach(no=>{if(no&&!have.has(no)){have.add(no);need.push([no,nos.length>1?nm.split(/[\/／-]/).pop()||nm:nm])}})});
@@ -1074,12 +1091,12 @@ function confirmImport(sec,fname,res){
     rows.forEach(r=>{delete r.steps});linkLegacy(rows,S.flow)}
    S.t[sec]=append?S.t[sec].concat(rows):rows;if(sec==='ha')sortHA();
    if(res.note&&(sec==='prp'||sec==='ccp'))S.f[sec+'Note']=res.note}
-  $('modal').hidden=true;save();commit();renderAll();toast(`已匯入「${IMPORTABLE[sec]}」${sec==='flow'?(res.haAdded?`，危害分析新增了 ${res.haAdded} 個步驟的 B／C／P 列`:''):res.rows.length+' 列'}（Ctrl+Z 可復原）`)};
+  $('modal').hidden=true;save();commit();renderAll();toast(`已匯入「${IMPORTABLE[sec]}」${sec==='flow'?(res.haAdded?`，危害分析新增了 ${res.haAdded} 個步驟的 B／C／P 列`:'')+(res.haGone?`，新流程圖沒有的步驟，危害分析 ${res.haGone} 列已移到最近刪除`:''):res.rows.length+' 列'}（Ctrl+Z 可復原）`)};
  $('imReplace').onclick=()=>apply(false);if($('imAppend'))$('imAppend').onclick=()=>apply(true);
 }
 
 // ===== 使用說明（圖文卡片；每次更新功能時同步更新 GUIDE_VER、卡片與更新紀錄）=====
-const GUIDE_VER='v28 · 2026-12-17';
+const GUIDE_VER='v29 · 2026-12-22';
 const N=n=>`<span class="gx-n">${n}</span>`;
 const GB=(t,c='',n)=>`<span class="gx-bn">${n?N(n):''}<span class="gx-b ${c}">${t}</span></span>`;
 const GI=(t,hl,n)=>`${n?N(n):''}<span class="gx-in ${hl?'hl':''}">${t}</span>`;
@@ -1125,7 +1142,7 @@ function guideHTML(){return `<div class="gview"><details open><summary>📖 HACC
  <h4 class="gh">快捷鍵</h4>
  <table class="gkeys"><tr><td>Ctrl＋Z</td><td>復原上一步（表格、流程圖都可用）</td></tr><tr><td>Ctrl＋Y</td><td>重做</td></tr><tr><td>Ctrl＋C／Ctrl＋V</td><td>流程圖選取步驟後複製、貼上（連同危害分析內容）</td></tr><tr><td>Delete</td><td>刪除流程圖中選取的項目</td></tr><tr><td>Ctrl＋滾輪</td><td>縮放流程圖</td></tr><tr><td>Esc</td><td>關閉視窗</td></tr></table>
  <details style="margin-top:14px"><summary>更新紀錄</summary><ul style="font-size:14px">
-  <li><b>v26</b>：修正危害分析表左右捲動時，合併儲存格旁的格子跑位、格線消失的問題。</li><li><b>v25</b>：左側選單可用 ▲▼ 上下移動；預設順序改為產品資訊表 → 加工流程圖 → CCP 判定樹 → 危害分析表 → 重要管制點計畫表 → 食品監測計畫表 → 作業前提方案管制表。</li><li><b>v24</b>：管理計畫書可用 ↑↓ 調整順序，或一鍵「依名稱排序」，上方下拉選單照這個順序顯示。</li><li><b>v23</b>：產品資訊表可新增多頁（每個品項一頁，可填品項名稱，列印時各自換頁）；一般表格不再有內部捲軸，直接整頁往下拉（危害分析、監測計畫等寬表格仍保留）。</li><li><b>v22</b>：流程圖畫布下方和右方永遠多留空白，框可以一直往下、往右拖（列印與匯出時自動裁掉空白）。</li><li><b>v21</b>：HACCP 小組名單下方可顯示「文件編號、版次」，可隱藏或顯示；兩者可分別選靠左／置中／靠右（預設文件編號置中、版次靠右），所有計畫書共用。</li><li><b>v20</b>：HACCP 小組名單改為所有計畫書共用，新增、修改、刪除成員或欄位都會同步到每一本。</li><li><b>v19</b>：瀏覽器分頁改用 Casevoras 圖示，標題改為「HACCP計畫書工作台」。</li><li><b>v18</b>：匯入流程圖時，可自動為還沒有危害分析的步驟新增 B／C／P 三列。</li><li><b>v17</b>：流程圖「依編號自動排列」（匯入時也可自動排列、自動連線）；「清空這本」「清空流程圖」改為有「取消」的確認視窗；最近刪除可全部永久刪除；自訂章節每一段的上移、下移、刪除按鈕加大。</li><li><b>v16</b>：合併儲存格改為真正合併成一格並置中；沒選取時 A－／A＋ 會調整流程圖全部文字；自訂章節的文字與表格可交錯排列；欄位設定改為右側面板並標亮正在改的欄位；判定樹每一題之間都有連線與箭頭。</li><li><b>v15</b>：每一頁下方新增該頁的圖文使用說明（可展開／收合，會記住狀態）；使用說明新增「目錄與章節」「CCP 判定樹」。</li><li><b>v14</b>：流程圖連點兩下直接改文字；拉箭頭拖到附近自動接上；虛線箭頭切換；A－／A＋ 調整字體；新虛線框預設不顯示標題。</li><li><b>v13</b>：每個表格可用「⚙ 欄位設定」新增／刪除／改名欄位、設定上層標題與勾選欄、相同內容合併；判定樹自動編號、加上箭頭；本計畫判定結果可編輯、可加欄位；危害分析可選「B：」代碼或「B 生物性危害：」文字寫法；自訂章節可插入表格；表頭文字置中；畫面上的頁次自動帶入。</li><li><b>v12</b>：改為 Casevoras 工作台版面（左側選單、Logo）；使用說明改為圖文卡片；「匯出備份／匯入備份」改名為「下載備份／從備份還原」。</li>
+  <li><b>v29</b>：流程圖刪除步驟時，危害分析裡連到它的 B／C／P 列會一起刪掉；清空、匯入流程圖也一樣，打開頁面時會自動清掉對應步驟已不存在的列。刪掉的列都可到「最近刪除」還原。</li><li><b>v26</b>：修正危害分析表左右捲動時，合併儲存格旁的格子跑位、格線消失的問題。</li><li><b>v25</b>：左側選單可用 ▲▼ 上下移動；預設順序改為產品資訊表 → 加工流程圖 → CCP 判定樹 → 危害分析表 → 重要管制點計畫表 → 食品監測計畫表 → 作業前提方案管制表。</li><li><b>v24</b>：管理計畫書可用 ↑↓ 調整順序，或一鍵「依名稱排序」，上方下拉選單照這個順序顯示。</li><li><b>v23</b>：產品資訊表可新增多頁（每個品項一頁，可填品項名稱，列印時各自換頁）；一般表格不再有內部捲軸，直接整頁往下拉（危害分析、監測計畫等寬表格仍保留）。</li><li><b>v22</b>：流程圖畫布下方和右方永遠多留空白，框可以一直往下、往右拖（列印與匯出時自動裁掉空白）。</li><li><b>v21</b>：HACCP 小組名單下方可顯示「文件編號、版次」，可隱藏或顯示；兩者可分別選靠左／置中／靠右（預設文件編號置中、版次靠右），所有計畫書共用。</li><li><b>v20</b>：HACCP 小組名單改為所有計畫書共用，新增、修改、刪除成員或欄位都會同步到每一本。</li><li><b>v19</b>：瀏覽器分頁改用 Casevoras 圖示，標題改為「HACCP計畫書工作台」。</li><li><b>v18</b>：匯入流程圖時，可自動為還沒有危害分析的步驟新增 B／C／P 三列。</li><li><b>v17</b>：流程圖「依編號自動排列」（匯入時也可自動排列、自動連線）；「清空這本」「清空流程圖」改為有「取消」的確認視窗；最近刪除可全部永久刪除；自訂章節每一段的上移、下移、刪除按鈕加大。</li><li><b>v16</b>：合併儲存格改為真正合併成一格並置中；沒選取時 A－／A＋ 會調整流程圖全部文字；自訂章節的文字與表格可交錯排列；欄位設定改為右側面板並標亮正在改的欄位；判定樹每一題之間都有連線與箭頭。</li><li><b>v15</b>：每一頁下方新增該頁的圖文使用說明（可展開／收合，會記住狀態）；使用說明新增「目錄與章節」「CCP 判定樹」。</li><li><b>v14</b>：流程圖連點兩下直接改文字；拉箭頭拖到附近自動接上；虛線箭頭切換；A－／A＋ 調整字體；新虛線框預設不顯示標題。</li><li><b>v13</b>：每個表格可用「⚙ 欄位設定」新增／刪除／改名欄位、設定上層標題與勾選欄、相同內容合併；判定樹自動編號、加上箭頭；本計畫判定結果可編輯、可加欄位；危害分析可選「B：」代碼或「B 生物性危害：」文字寫法；自訂章節可插入表格；表頭文字置中；畫面上的頁次自動帶入。</li><li><b>v12</b>：改為 Casevoras 工作台版面（左側選單、Logo）；使用說明改為圖文卡片；「匯出備份／匯入備份」改名為「下載備份／從備份還原」。</li>
   <li><b>v11</b>：新增「從範例開始」（虛構的範例產品）。</li>
   <li><b>v10</b>：移除內建範例資料，網頁版只剩空白範本。</li>
   <li><b>v9</b>：每一頁都有表頭、頁次逐頁計算；不再印出瀏覽器的日期與網址；頁首頁尾 6 格自訂。</li>
@@ -1270,7 +1287,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(act==='cbAdd'){const id=b.dataset.id,j=+b.dataset.j;const bl=cblocks(id);const nb=b.dataset.k==='table'?{t:'table',tid:'cx_'+id+'__'+uid()}:{t:'text',v:''};if(nb.t==='table')S.t[nb.tid]=[{},{},{}];bl.splice(j,0,nb);save();reSec(id);if(nb.t==='text'){const f=$('s-'+id).querySelector(`[data-cb="${CSS.escape(id+'|'+j)}"]`);if(f)f.focus()}return}
  if(act==='cbUp'||act==='cbDn'){const id=b.dataset.id,j=+b.dataset.j;const bl=cblocks(id);const k=act==='cbUp'?j-1:j+1;if(k<0||k>=bl.length)return;[bl[j],bl[k]]=[bl[k],bl[j]];save();reSec(id);return}
  if(act==='cbDel'){const id=b.dataset.id,j=+b.dataset.j;arm(b,()=>{cblocks(id).splice(j,1);save();reSec(id);toast('已刪除這一段（Ctrl+Z 可復原）')});return}
- if(act==='fReset'){if(!S.flow.n.length){toast('流程圖已經是空白的');return}confirmBox('清空流程圖？','流程圖上的框、文字、箭頭會全部清掉。<br>清空前的流程圖會放進「最近刪除」，可以還原。','確定清空',()=>{S.t.ha.forEach(r=>{if(r.steps&&r.steps.length)r.stepText=haLabel(r)});binAdd({k:'flow',flow:JSON.parse(JSON.stringify(S.flow))});S.flow={n:[],e:[],seq:S.flow.seq};fsel=null;save();renderSec({id:'flow',title:''});markHA();toast('流程圖已清空（可到「最近刪除」還原）')});return}
+ if(act==='fReset'){if(!S.flow.n.length){toast('流程圖已經是空白的');return}confirmBox('清空流程圖？','流程圖上的框、文字、箭頭會全部清掉，危害分析裡連到這些步驟的列也會一起刪掉。<br>清空前的流程圖和這些列會放進「最近刪除」，可以一起還原。','確定清空',()=>{const dt=haDetach(S.flow.n.map(n=>n.id));binAdd({k:'flow',flow:JSON.parse(JSON.stringify(S.flow)),haRows:dt.rows,haTrims:dt.trims});S.flow={n:[],e:[],seq:S.flow.seq};fsel=null;save();renderSec({id:'flow',title:''});markHA();toast('流程圖已清空'+(dt.rows.length?`，危害分析一起刪掉 ${dt.rows.length} 列`:'')+'（可到「最近刪除」還原）')});return}
  if(act==='layout')return openLayout();
  if(act==='backup')return backup();
  if(act==='import')return $('importFile').click();
